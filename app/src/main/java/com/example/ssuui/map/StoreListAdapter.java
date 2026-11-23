@@ -32,7 +32,16 @@ public class StoreListAdapter extends RecyclerView.Adapter<StoreListAdapter.Hold
         }
     }
 
+    public interface OnRowClickListener {
+        void onRowClick(@NonNull Row row);
+    }
+
     private final List<Row> rows = new ArrayList<>();
+    private final OnRowClickListener listener;
+
+    public StoreListAdapter(@NonNull OnRowClickListener listener) {
+        this.listener = listener;
+    }
 
     @SuppressLint("NotifyDataSetChanged")
     public void submit(@NonNull List<Row> newRows) {
@@ -51,7 +60,9 @@ public class StoreListAdapter extends RecyclerView.Adapter<StoreListAdapter.Hold
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        holder.bind(rows.get(position));
+        Row row = rows.get(position);
+        holder.bind(row);
+        holder.itemView.setOnClickListener(v -> listener.onRowClick(row));
     }
 
     @Override

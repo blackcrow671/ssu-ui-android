@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ssuui.R;
+import com.example.ssuui.customer.QueueJoinActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -113,7 +114,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     // ───────────────────────────── 화면 준비 ─────────────────────────────
 
     private void setUpList() {
-        adapter = new StoreListAdapter();
+        adapter = new StoreListAdapter(row -> openStore(row.store));
         storeList.setLayoutManager(new LinearLayoutManager(this));
         storeList.setAdapter(adapter);
         listBasePaddingBottom = storeList.getPaddingBottom();
@@ -261,6 +262,10 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
             marker.setIcon(iconFactory.create(markerLabel(store), style));
             marker.setZIndex(style == MarkerIconFactory.Style.BEST ? 2
                     : style == MarkerIconFactory.Style.PAUSED ? 0 : 1);
+            marker.setOnClickListener(overlay -> {
+                openStore(store);
+                return true;
+            });
             marker.setMap(naverMap);
             markers.add(marker);
         }
@@ -308,6 +313,11 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
                     }
                     showStores(stores);
                 });
+    }
+
+    // 마커나 목록 줄을 누르면 그 매장의 대기 등록 화면(C3)으로
+    private void openStore(@NonNull MapStore store) {
+        startActivity(QueueJoinActivity.newIntent(this, store.getId()));
     }
 
     private void showStores(@NonNull List<MapStore> stores) {
