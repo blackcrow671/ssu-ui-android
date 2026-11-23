@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.recyclerview)
     implementation(libs.naver.map.sdk)
+    implementation(libs.play.services.location) // 지도 내 위치 (FusedLocationSource)
     implementation(libs.print)      // QR 포스터 인쇄 (PrintHelper)
     implementation(libs.zxing.core) // QR 코드 만들기·읽기
     implementation(libs.camera.camera2)   // 손님 QR 스캔 (카메라 미리보기·프레임 분석)

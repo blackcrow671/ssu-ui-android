@@ -80,6 +80,22 @@
         </HorizontalScrollView>
     </LinearLayout>
 
+    <!-- 현위치 버튼: 시트 윗변 오른쪽에 붙어서 시트와 같이 움직인다 -->
+    <FrameLayout
+        android:id="@+id/map_location_button_holder"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp"
+        app:layout_anchor="@+id/map_bottom_sheet"
+        app:layout_anchorGravity="top|end">
+
+        <com.naver.maps.map.widget.LocationButtonView
+            android:id="@+id/map_location_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/map_bottom_sheet"

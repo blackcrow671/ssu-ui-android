@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +30,8 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.UiSettings;
 import com.naver.maps.map.overlay.Marker;
+import com.naver.maps.map.util.FusedLocationSource;
+import com.naver.maps.map.widget.LocationButtonView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,6 +41,9 @@ import java.util.List;
 public class MapActivity extends AppCompatActivity implements OnMapReadyCallback {
 
     private static final LatLng CAMPUS = new LatLng(37.4963, 126.9575); // 숭실대
+    // true: 내 위치를 숭실대로 고정 (에뮬레이터 시연용). 실제 GPS는 false
+    private static final boolean USE_DEMO_LOCATION = false;
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1000;
     private static final double START_ZOOM = 15.5;
     private static final int SHEET_PEEK_DP = 340; // 접힌 시트 높이: 제목 + 목록 3줄 정도 (activity_map.xml과 같은 값)
     private static final float WALK_METERS_PER_MINUTE = 67f; // 시속 약 4km
@@ -49,12 +55,14 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     private TextView countView;
     private View emptyView;
     private RecyclerView storeList;
+    private View locationButtonHolder;
     private int listBasePaddingBottom;
 
     private BottomSheetBehavior<View> sheetBehavior;
     private StoreListAdapter adapter;
     private MarkerIconFactory iconFactory;
     @Nullable private NaverMap naverMap;
+    @Nullable private FusedLocationSource fusedLocationSource;
 
     private final List<MapStore> allStores = new ArrayList<>();
     private final List<StoreListAdapter.Row> visibleRows = new ArrayList<>();
@@ -77,6 +85,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         countView = findViewById(R.id.map_store_count);
         emptyView = findViewById(R.id.map_empty);
         storeList = findViewById(R.id.map_store_list);
+        locationButtonHolder = findViewById(R.id.map_location_button_holder);
 
         MaterialToolbar toolbar = findViewById(R.id.map_toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -86,6 +95,9 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         setUpInsets();
 
         iconFactory = new MarkerIconFactory(this);
+        if (!USE_DEMO_LOCATION) {
+            fusedLocationSource = new FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE);
+        }
         showStores(DummyStores.load()); // TODO: Firestore stores 컬렉션으로 교체
 
         attachMap();
@@ -113,6 +125,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                 updateMapPadding();
+                // 시트를 끝까지 올리면 현위치 버튼이 칩과 겹쳐서 숨긴다
+                locationButtonHolder.setVisibility(slideOffset > 0.5f ? View.INVISIBLE : View.VISIBLE);
             }
         });
         root.addOnLayoutChangeListener((v, left, top, right, bottom,
@@ -177,8 +191,11 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         ui.setRotateGesturesEnabled(false);
         ui.setLocationButtonEnabled(false);
 
+        LocationButtonView locationButton = findViewById(R.id.map_location_button);
+        locationButton.setMap(map);
+
         map.addOnLocationChangeListener(this::onMyLocationChanged);
-        map.setLocationSource(new DemoLocationSource(CAMPUS));
+        map.setLocationSource(USE_DEMO_LOCATION ? new DemoLocationSource(CAMPUS) : fusedLocationSource);
         map.setLocationTrackingMode(LocationTrackingMode.Follow);
 
         updateMapPadding();
@@ -192,6 +209,21 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         int bottom = Math.max(0, root.getHeight() - sheet.getTop());
         naverMap.setContentPadding(0, top, 0, bottom);
         naverMap.getUiSettings().setLogoMargin(dp(12), 0, 0, bottom + dp(8));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        // 네이버 지도 가이드 방식: 권한 결과를 FusedLocationSource에 먼저 넘긴다
+        if (fusedLocationSource != null
+                && fusedLocationSource.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
+            if (!fusedLocationSource.isActivated() && naverMap != null) {
+                naverMap.setLocationTrackingMode(LocationTrackingMode.None);
+                Toast.makeText(this, R.string.map_location_denied, Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     private void onMyLocationChanged(@NonNull Location location) {

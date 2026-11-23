@@ -18,4 +18,6 @@
     <string name="map_row_meta">도보 %1$d분 · 1팀당 %2$d분</string>
     <string name="map_tag_waiting">대기 %1$d팀</string>
     <string name="map_tag_paused">접수중단</string>
+
+    <string name="map_location_denied">위치 권한이 없어 학교 기준으로 거리를 보여 드려요</string>
 </resources>
