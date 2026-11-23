@@ -16,6 +16,7 @@
     <string name="map_marker_paused">%1$s · 접수중단</string>
 
     <string name="map_row_meta">도보 %1$d분 · 1팀당 %2$d분</string>
+    <string name="map_row_meta_note">%1$s\n도보 %2$d분 · 1팀당 %3$d분</string>
     <string name="map_tag_waiting">대기 %1$d팀</string>
     <string name="map_tag_paused">접수중단</string>
 
@@ -31,5 +32,6 @@
     <string name="location_pick_help">지도를 움직여 가운데 핀을 매장 입구에 맞춰 주세요.</string>
     <string name="location_pick_confirm">이 위치로 정하기</string>
 
+    <string name="map_load_error">매장 정보를 불러오지 못했어요.\n인터넷 연결을 확인해 주세요.</string>
     <string name="map_location_denied">위치 권한이 없어 학교 기준으로 거리를 보여 드려요</string>
 </resources>

@@ -76,8 +76,10 @@ public class StoreListAdapter extends RecyclerView.Adapter<StoreListAdapter.Hold
             MapStore store = row.store;
 
             name.setText(store.getName());
-            meta.setText(context.getString(R.string.map_row_meta,
-                    row.walkMinutes, store.getMinutesPerTeam()));
+            String note = store.getLocationNote();
+            meta.setText(note == null || note.trim().isEmpty()
+                    ? context.getString(R.string.map_row_meta, row.walkMinutes, store.getMinutesPerTeam())
+                    : context.getString(R.string.map_row_meta_note, note.trim(), row.walkMinutes, store.getMinutesPerTeam()));
 
             if (!store.acceptsQueue()) {
                 tag.setText(R.string.map_tag_paused);

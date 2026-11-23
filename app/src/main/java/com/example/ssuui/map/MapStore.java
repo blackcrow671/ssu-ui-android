@@ -15,6 +15,7 @@ public class MapStore {
     private int minutesPerTeam;
     private boolean booth;
     private String status;
+    private String locationNote;
 
     public MapStore() {
     }
@@ -54,6 +55,9 @@ public class MapStore {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getLocationNote() { return locationNote; }
+    public void setLocationNote(String locationNote) { this.locationNote = locationNote; }
 
     public boolean acceptsQueue() {
         return STATUS_OPEN.equals(status);

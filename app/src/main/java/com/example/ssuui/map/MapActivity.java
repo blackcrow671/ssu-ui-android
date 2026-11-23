@@ -2,6 +2,7 @@ package com.example.ssuui.map;
 
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -21,6 +22,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.ssuui.R;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.CameraPosition;
 import com.naver.maps.map.LocationTrackingMode;
@@ -34,6 +37,7 @@ import com.naver.maps.map.util.FusedLocationSource;
 import com.naver.maps.map.widget.LocationButtonView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -44,6 +48,9 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     // true: 내 위치를 숭실대로 고정 (에뮬레이터 시연용). 실제 GPS는 false
     private static final boolean USE_DEMO_LOCATION = false;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1000;
+    // true: 서버 대신 테스트 매장 6곳 (Firestore 없이 화면만 볼 때)
+    private static final boolean USE_TEST_STORES = false;
+    private static final String TAG = "MapActivity";
     private static final double START_ZOOM = 15.5;
     private static final int SHEET_PEEK_DP = 340; // 접힌 시트 높이: 제목 + 목록 3줄 정도 (activity_map.xml과 같은 값)
     private static final float WALK_METERS_PER_MINUTE = 67f; // 시속 약 4km
@@ -53,7 +60,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     private View topPanel;
     private View sheet;
     private TextView countView;
-    private View emptyView;
+    private TextView emptyView;
     private RecyclerView storeList;
     private View locationButtonHolder;
     private int listBasePaddingBottom;
@@ -98,7 +105,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         if (!USE_DEMO_LOCATION) {
             fusedLocationSource = new FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE);
         }
-        showStores(DummyStores.load()); // TODO: Firestore stores 컬렉션으로 교체
+        listenStores();
 
         attachMap();
     }
@@ -275,6 +282,34 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
 
     // ───────────────────────────── 데이터 → 화면 ─────────────────────────────
 
+    // stores 컬렉션을 실시간으로 받는다. 대기 팀 수가 바뀌면 마커와 목록이 바로 다시 그려진다
+    private void listenStores() {
+        if (USE_TEST_STORES) {
+            showStores(DummyStores.load());
+            return;
+        }
+        FirebaseFirestore.getInstance().collection("stores")
+                .whereIn("status", Arrays.asList(MapStore.STATUS_OPEN, MapStore.STATUS_PAUSED))
+                .addSnapshotListener(this, (snapshot, error) -> {
+                    if (error != null || snapshot == null) {
+                        Log.w(TAG, "매장 목록을 불러오지 못함", error);
+                        emptyView.setText(R.string.map_load_error);
+                        emptyView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    List<MapStore> stores = new ArrayList<>();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        // 위치를 안 넣은 매장(위치 입력 전에 만든 매장)은 지도에 찍을 수 없어서 뺀다
+                        if (doc.getDouble("lat") == null || doc.getDouble("lng") == null) continue;
+                        MapStore store = doc.toObject(MapStore.class);
+                        if (store == null) continue;
+                        store.setId(doc.getId());
+                        stores.add(store);
+                    }
+                    showStores(stores);
+                });
+    }
+
     private void showStores(@NonNull List<MapStore> stores) {
         allStores.clear();
         allStores.addAll(stores);
@@ -292,6 +327,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
 
         adapter.submit(visibleRows);
         countView.setText(getString(R.string.map_store_count, visibleRows.size()));
+        emptyView.setText(R.string.map_empty);
         emptyView.setVisibility(visibleRows.isEmpty() ? View.VISIBLE : View.GONE);
         renderMarkers();
     }
