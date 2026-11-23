@@ -39,6 +39,9 @@
         <activity
             android:name=".map.MapActivity"
             android:exported="false" />
+        <activity
+            android:name=".map.LocationPickActivity"
+            android:exported="false" />
 
         <!-- 손님 화면: 메인 → QR 스캔 → 대기 등록 → 등록 완료 -->
         <activity

@@ -175,6 +175,12 @@ public class StoreManager {
         store.put("intro", emptyToNull(d.intro));
         store.put("photoUrls", storeUrls);
 
+        // 매장 위치 (주변 매장 지도)
+        store.put("lat", d.lat);
+        store.put("lng", d.lng);
+        store.put("booth", d.booth);
+        store.put("locationNote", emptyToNull(d.locationNote));
+
         // 2 / 3 메뉴
         store.put("menu", menus);
 
@@ -244,6 +250,8 @@ public class StoreManager {
         if (d.name.trim().length() > 30) return "상호명은 30자 이내로 입력해 주세요.";
         if (d.intro != null && d.intro.length() > 60) return "매장 소개는 60자 이내로 입력해 주세요.";
         if (d.photoUris.size() > 3) return "매장 사진은 최대 3장까지 올릴 수 있어요.";
+        if (d.lat == null || d.lng == null) return "매장 위치를 지도에서 골라 주세요.";
+        if (d.locationNote != null && d.locationNote.trim().length() > 30) return "위치 설명은 30자 이내로 입력해 주세요.";
 
         int reps = 0;
         for (StoreDraft.Menu m : d.menus) {

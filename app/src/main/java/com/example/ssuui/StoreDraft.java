@@ -27,6 +27,12 @@ public class StoreDraft implements Serializable {
     public String intro;
     public List<String> photoUris = new ArrayList<>();
 
+    // 매장 위치 (지도에서 고름)
+    public Double lat;
+    public Double lng;
+    public boolean booth;          // 축제 부스이면 true
+    public String locationNote;    // 예: 학생회관 앞 3번 부스
+
     // 메뉴 등록
     public List<Menu> menus = new ArrayList<>();
 

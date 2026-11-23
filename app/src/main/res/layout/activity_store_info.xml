@@ -74,6 +74,55 @@
                     android:minLines="2" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- 매장 위치: 손님 주변 매장 지도에 쓰임 -->
+            <TextView
+                style="@style/Widget.Maeum.TextField.Label"
+                android:layout_marginTop="16dp"
+                android:text="@string/location_label" />
+
+            <Button
+                android:id="@+id/info_location"
+                style="@style/Widget.Maeum.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/location_pick"
+                app:icon="@drawable/ic_map" />
+
+            <TextView
+                android:id="@+id/info_location_error"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_marginTop="8dp" />
+
+            <CheckBox
+                android:id="@+id/info_booth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/location_booth" />
+
+            <TextView
+                style="@style/Widget.Maeum.TextField.Label"
+                android:layout_marginTop="8dp"
+                android:labelFor="@id/info_location_note"
+                android:text="@string/location_note_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:counterEnabled="true"
+                app:counterMaxLength="30">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/info_location_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/location_note_hint"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:maxLength="30"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

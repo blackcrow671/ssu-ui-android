@@ -1,8 +1,11 @@
 package com.example.ssuui.owner;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,11 +20,12 @@ import com.bumptech.glide.Glide;
 import com.example.ssuui.AuthManager;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
+import com.example.ssuui.map.LocationPickActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** 대기열 만들기 1 / 3 · 매장 정보 (상호명, 매장 소개, 매장 사진 최대 3장) */
+/** 대기열 만들기 1 / 3 · 매장 정보 (상호명, 매장 소개, 매장 위치, 매장 사진 최대 3장) */
 public class StoreInfoActivity extends StoreStepActivity {
 
     private static final int MAX_PHOTOS = 3; // StoreManager 의 매장 사진 제한과 같음
@@ -32,12 +36,27 @@ public class StoreInfoActivity extends StoreStepActivity {
     private LinearLayout photoRow;
     private View addPhotoTile;
     private TextView photoCount;
+    private Button locationButton;
+    private TextView locationError;
+    private CheckBox boothCheck;
+    private TextInputEditText locationNoteInput;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri == null || draft.photoUris.size() >= MAX_PHOTOS) return;
                 draft.photoUris.add(uri.toString());
                 renderPhotos();
+            });
+
+    // 위치 고르기 화면에서 고른 좌표를 받는다
+    private final ActivityResultLauncher<Intent> pickLocation = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                if (result.getResultCode() != RESULT_OK || data == null) return;
+                draft.lat = data.getDoubleExtra(LocationPickActivity.EXTRA_LAT, 0);
+                draft.lng = data.getDoubleExtra(LocationPickActivity.EXTRA_LNG, 0);
+                Screens.showError(locationError, null);
+                renderLocation();
             });
 
     @Override
@@ -61,16 +80,27 @@ public class StoreInfoActivity extends StoreStepActivity {
         photoRow = findViewById(R.id.info_photo_row);
         addPhotoTile = findViewById(R.id.info_photo_add);
         photoCount = findViewById(R.id.info_photo_count);
+        locationButton = findViewById(R.id.info_location);
+        locationError = findViewById(R.id.info_location_error);
+        boothCheck = findViewById(R.id.info_booth);
+        locationNoteInput = findViewById(R.id.info_location_note);
 
         nameInput.setText(draft.name);
         introInput.setText(draft.intro);
+        boothCheck.setChecked(draft.booth);
+        locationNoteInput.setText(draft.locationNote);
 
         addPhotoTile.setOnClickListener(v -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
+        locationButton.setOnClickListener(v -> {
+            saveInputs();
+            pickLocation.launch(LocationPickActivity.newIntent(this, draft.lat, draft.lng));
+        });
         findViewById(R.id.info_next).setOnClickListener(v -> next());
 
         renderPhotos();
+        renderLocation();
     }
 
     private void next() {
@@ -81,6 +111,11 @@ public class StoreInfoActivity extends StoreStepActivity {
             return;
         }
         nameLayout.setError(null);
+        if (draft.lat == null || draft.lng == null) {
+            Screens.showError(locationError, getString(R.string.location_required));
+            return;
+        }
+        Screens.showError(locationError, null);
         openNextStep(StoreMenuActivity.class);
     }
 
@@ -88,11 +123,19 @@ public class StoreInfoActivity extends StoreStepActivity {
     protected void saveInputs() {
         draft.name = Screens.textOrNull(nameInput);
         draft.intro = Screens.textOrNull(introInput);
+        draft.booth = boothCheck.isChecked();
+        draft.locationNote = Screens.textOrNull(locationNoteInput);
     }
 
     @Override
     protected void onDraftReturned() {
         renderPhotos();
+        renderLocation();
+    }
+
+    private void renderLocation() {
+        locationButton.setText(draft.lat != null && draft.lng != null
+                ? R.string.location_picked : R.string.location_pick);
     }
 
     @Override
