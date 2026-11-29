@@ -1,3 +1,4 @@
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
 
@@ -5,6 +6,11 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// 네이버 지도 Client ID는 local.properties에서 읽는다
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
 android {
     namespace = "com.example.ssuui"
     compileSdk {
@@ -19,6 +25,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["NAVER_MAP_CLIENT_ID"] = localProps.getProperty("NAVER_MAP_CLIENT_ID", "")
     }
 
     buildTypes {
@@ -40,6 +48,14 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.recyclerview)
+    implementation(libs.naver.map.sdk)
+    implementation(libs.play.services.location) // 지도 내 위치 (FusedLocationSource)
+    implementation(libs.print)      // QR 포스터 인쇄 (PrintHelper)
+    implementation(libs.zxing.core) // QR 코드 만들기·읽기
+    implementation(libs.camera.camera2)   // 손님 QR 스캔 (카메라 미리보기·프레임 분석)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
