@@ -11,9 +11,14 @@
     <string name="map_sheet_title">지금 주변 대기 현황</string>
     <string name="map_store_count">%1$d곳</string>
     <string name="map_empty">주변에 대기를 받는 매장이 없어요.</string>
+    <string name="map_empty_filtered">조건에 맞는 매장이 없어요. 필터를 해제해 보세요.</string>
 
     <string name="map_marker_waiting">%1$s · %2$d팀</string>
     <string name="map_marker_paused">%1$s · 접수중단</string>
+
+    <string name="map_ad_marker">광고 · 숭실대학교</string>
+    <string name="map_ad_banner_description">광고: 숭실대학교 2027학년도 신입생 모집. 학교 홈페이지 열기</string>
+    <string name="map_ad_open_failed">학교 홈페이지를 열 수 있는 앱이 없어요.</string>
 
     <string name="map_row_meta">도보 %1$d분 · 1팀당 %2$d분</string>
     <string name="map_row_meta_note">%1$s\n도보 %2$d분 · 1팀당 %3$d분</string>

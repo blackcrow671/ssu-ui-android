@@ -1,6 +1,6 @@
 package com.example.ssuui.map;
 
-// 필드 이름은 Firestore stores 문서와 같음. lat, lng, booth는 아직 서버에 없음
+// 필드 이름은 Firestore stores 문서와 맞춘다.
 public class MapStore {
 
     public static final String STATUS_OPEN = "open";
@@ -15,13 +15,14 @@ public class MapStore {
     private int minutesPerTeam;
     private boolean booth;
     private String status;
+    private String plan;
     private String locationNote;
 
     public MapStore() {
     }
 
     public MapStore(String id, String name, double lat, double lng,
-                    int waitingCount, int minutesPerTeam, boolean booth, String status) {
+                    int waitingCount, int minutesPerTeam, boolean booth, String status, String plan) {
         this.id = id;
         this.name = name;
         this.lat = lat;
@@ -30,6 +31,7 @@ public class MapStore {
         this.minutesPerTeam = minutesPerTeam;
         this.booth = booth;
         this.status = status;
+        this.plan = plan;
     }
 
     public String getId() { return id; }
@@ -55,6 +57,9 @@ public class MapStore {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getPlan() { return plan; }
+    public void setPlan(String plan) { this.plan = plan; }
 
     public String getLocationNote() { return locationNote; }
     public void setLocationNote(String locationNote) { this.locationNote = locationNote; }

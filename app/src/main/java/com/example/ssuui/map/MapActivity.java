@@ -1,6 +1,10 @@
 package com.example.ssuui.map;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.PointF;
 import android.location.Location;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -10,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -23,6 +28,7 @@ import com.example.ssuui.R;
 import com.example.ssuui.customer.QueueJoinActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.naver.maps.geometry.LatLng;
@@ -56,6 +62,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     private static final int SHEET_PEEK_DP = 340; // 접힌 시트 높이: 제목 + 목록 3줄 정도 (activity_map.xml과 같은 값)
     private static final float WALK_METERS_PER_MINUTE = 67f; // 시속 약 4km
     private static final float MIN_MOVE_TO_REFRESH_METERS = 30f;
+    private static final int WALK_FILTER_MINUTES = 10; // 「도보 10분」 칩
+    private static final Uri SCHOOL_HOMEPAGE = Uri.parse("https://ssu.ac.kr/");
 
     private View root;
     private View topPanel;
@@ -65,6 +73,9 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     private RecyclerView storeList;
     private View locationButtonHolder;
     private int listBasePaddingBottom;
+    private Chip sortWaitChip;
+    private Chip walkChip;
+    private Chip boothChip;
 
     private BottomSheetBehavior<View> sheetBehavior;
     private StoreListAdapter adapter;
@@ -75,11 +86,15 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     private final List<MapStore> allStores = new ArrayList<>();
     private final List<StoreListAdapter.Row> visibleRows = new ArrayList<>();
     private final List<Marker> markers = new ArrayList<>();
+    @Nullable private Marker adMarker;
+    private final float[] distanceMeters = new float[1];
 
     private double myLat = CAMPUS.latitude;
     private double myLng = CAMPUS.longitude;
     private boolean hasLocationFix = false;
     @Nullable private String bestId;
+    private boolean showAd;
+    @StringRes private int noStoresText; // 첫 응답 전에는 빈 상태를 표시하지 않는다
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -99,6 +114,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         toolbar.setNavigationOnClickListener(v -> finish());
 
         setUpList();
+        setUpChips();
         setUpBottomSheet();
         setUpInsets();
 
@@ -114,10 +130,20 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     // ───────────────────────────── 화면 준비 ─────────────────────────────
 
     private void setUpList() {
-        adapter = new StoreListAdapter(row -> openStore(row.store));
+        adapter = new StoreListAdapter(row -> openStore(row.store), this::openAd);
         storeList.setLayoutManager(new LinearLayoutManager(this));
         storeList.setAdapter(adapter);
         listBasePaddingBottom = storeList.getPaddingBottom();
+    }
+
+    // 칩은 각각 따로 켜고 끈다 (대기 적은 순 = 정렬, 도보 10분·축제 부스 = 걸러내기)
+    private void setUpChips() {
+        sortWaitChip = findViewById(R.id.map_chip_sort_wait);
+        walkChip = findViewById(R.id.map_chip_walk);
+        boothChip = findViewById(R.id.map_chip_booth);
+        sortWaitChip.setOnCheckedChangeListener((chip, checked) -> submitSortedRows());
+        walkChip.setOnCheckedChangeListener((chip, checked) -> refresh());
+        boothChip.setOnCheckedChangeListener((chip, checked) -> refresh());
     }
 
     private void setUpBottomSheet() {
@@ -236,9 +262,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
 
     private void onMyLocationChanged(@NonNull Location location) {
         if (hasLocationFix) {
-            float[] moved = new float[1];
-            Location.distanceBetween(myLat, myLng, location.getLatitude(), location.getLongitude(), moved);
-            if (moved[0] < MIN_MOVE_TO_REFRESH_METERS) return;
+            Location.distanceBetween(myLat, myLng, location.getLatitude(), location.getLongitude(), distanceMeters);
+            if (distanceMeters[0] < MIN_MOVE_TO_REFRESH_METERS) return;
         }
         hasLocationFix = true;
         myLat = location.getLatitude();
@@ -269,6 +294,22 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
             marker.setMap(naverMap);
             markers.add(marker);
         }
+
+        if (showAd && adMarker == null) {
+            adMarker = new Marker(CAMPUS);
+            // 같은 좌표의 매장 마커는 핀 위에, 광고는 핀 아래에 표시한다.
+            adMarker.setAnchor(new PointF(0.5f, 0f));
+            adMarker.setIcon(iconFactory.create(getString(R.string.map_ad_marker), MarkerIconFactory.Style.AD));
+            adMarker.setZIndex(-1);
+            adMarker.setOnClickListener(overlay -> {
+                openAd();
+                return true;
+            });
+            adMarker.setMap(naverMap);
+        } else if (!showAd && adMarker != null) {
+            adMarker.setMap(null);
+            adMarker = null;
+        }
     }
 
     @NonNull
@@ -290,7 +331,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     // stores 컬렉션을 실시간으로 받는다. 대기 팀 수가 바뀌면 마커와 목록이 바로 다시 그려진다
     private void listenStores() {
         if (USE_TEST_STORES) {
-            showStores(DummyStores.load());
+            showStores(DummyStores.load(), R.string.map_empty);
             return;
         }
         FirebaseFirestore.getInstance().collection("stores")
@@ -298,8 +339,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
                 .addSnapshotListener(this, (snapshot, error) -> {
                     if (error != null || snapshot == null) {
                         Log.w(TAG, "매장 목록을 불러오지 못함", error);
-                        emptyView.setText(R.string.map_load_error);
-                        emptyView.setVisibility(View.VISIBLE);
+                        showStores(Collections.emptyList(), R.string.map_load_error);
                         return;
                     }
                     List<MapStore> stores = new ArrayList<>();
@@ -311,7 +351,7 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
                         store.setId(doc.getId());
                         stores.add(store);
                     }
-                    showStores(stores);
+                    showStores(stores, R.string.map_empty);
                 });
     }
 
@@ -320,26 +360,50 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         startActivity(QueueJoinActivity.newIntent(this, store.getId()));
     }
 
-    private void showStores(@NonNull List<MapStore> stores) {
+    // 광고 마커·배너를 누르면 학교 홈페이지로
+    private void openAd() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, SCHOOL_HOMEPAGE));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.map_ad_open_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showStores(@NonNull List<MapStore> stores, @StringRes int noStoresText) {
+        this.noStoresText = noStoresText;
         allStores.clear();
-        allStores.addAll(stores);
+        showAd = false;
+        for (MapStore store : stores) {
+            if (store.hiddenOnMap()) continue;
+            allStores.add(store);
+            if ("free".equals(store.getPlan())) showAd = true;
+        }
         refresh();
     }
 
     private void refresh() {
+        if (noStoresText == 0) return;
+        boolean boothsOnly = boothChip.isChecked();
+        boolean withinTenMinutes = walkChip.isChecked();
         visibleRows.clear();
         for (MapStore store : allStores) {
-            if (store.hiddenOnMap()) continue;
-            visibleRows.add(new StoreListAdapter.Row(store, walkMinutesTo(store)));
+            if (boothsOnly && !store.isBooth()) continue;
+            int walkMinutes = walkMinutesTo(store);
+            if (withinTenMinutes && walkMinutes > WALK_FILTER_MINUTES) continue;
+            visibleRows.add(new StoreListAdapter.Row(store, walkMinutes));
         }
-        Collections.sort(visibleRows, MapActivity::compareRows);
+        submitSortedRows();
         bestId = findBestId(visibleRows);
 
-        adapter.submit(visibleRows);
         countView.setText(getString(R.string.map_store_count, visibleRows.size()));
-        emptyView.setText(R.string.map_empty);
+        emptyView.setText(allStores.isEmpty() ? noStoresText : R.string.map_empty_filtered);
         emptyView.setVisibility(visibleRows.isEmpty() ? View.VISIBLE : View.GONE);
         renderMarkers();
+    }
+
+    private void submitSortedRows() {
+        visibleRows.sort(sortWaitChip.isChecked() ? MapActivity::compareRows : MapActivity::compareRowsByWalk);
+        adapter.submit(visibleRows, showAd);
     }
 
     // 접수중단은 맨 아래, 나머지는 대기 적은 순 → 가까운 순
@@ -349,6 +413,15 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         }
         int byTeams = Integer.compare(a.store.getWaitingCount(), b.store.getWaitingCount());
         return byTeams != 0 ? byTeams : Integer.compare(a.walkMinutes, b.walkMinutes);
+    }
+
+    // 「대기 적은 순」을 끄면: 접수중단은 맨 아래, 나머지는 가까운 순 → 대기 적은 순
+    private static int compareRowsByWalk(@NonNull StoreListAdapter.Row a, @NonNull StoreListAdapter.Row b) {
+        if (a.store.acceptsQueue() != b.store.acceptsQueue()) {
+            return a.store.acceptsQueue() ? -1 : 1;
+        }
+        int byWalk = Integer.compare(a.walkMinutes, b.walkMinutes);
+        return byWalk != 0 ? byWalk : Integer.compare(a.store.getWaitingCount(), b.store.getWaitingCount());
     }
 
     @Nullable
@@ -367,9 +440,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
     }
 
     private int walkMinutesTo(@NonNull MapStore store) {
-        float[] meters = new float[1];
-        Location.distanceBetween(myLat, myLng, store.getLat(), store.getLng(), meters);
-        return Math.max(1, Math.round(meters[0] / WALK_METERS_PER_MINUTE));
+        Location.distanceBetween(myLat, myLng, store.getLat(), store.getLng(), distanceMeters);
+        return Math.max(1, Math.round(distanceMeters[0] / WALK_METERS_PER_MINUTE));
     }
 
     private int dp(float value) {

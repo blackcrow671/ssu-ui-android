@@ -17,7 +17,7 @@ import com.naver.maps.map.overlay.OverlayImage;
 // 마커 칩을 비트맵으로 그려 지도 마커 아이콘으로 사용
 final class MarkerIconFactory {
 
-    enum Style { NORMAL, BEST, PAUSED }
+    enum Style { NORMAL, BEST, PAUSED, AD }
 
     private final Context context;
     private final LayoutInflater inflater;
@@ -30,7 +30,9 @@ final class MarkerIconFactory {
     @SuppressLint("InflateParams")
     @NonNull
     OverlayImage create(@NonNull String label, @NonNull Style style) {
-        int layout = style == Style.BEST ? R.layout.view_map_marker_primary : R.layout.view_map_marker;
+        int layout = R.layout.view_map_marker;
+        if (style == Style.BEST) layout = R.layout.view_map_marker_primary;
+        else if (style == Style.AD) layout = R.layout.view_map_marker_ad;
         Chip chip = (Chip) inflater.inflate(layout, null, false);
         chip.setText(label);
         if (style == Style.PAUSED) {

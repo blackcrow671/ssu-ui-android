@@ -15,12 +15,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ssuui.R;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-public class StoreListAdapter extends RecyclerView.Adapter<StoreListAdapter.Holder> {
+public class StoreListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     static final int BUSY_FROM_TEAMS = 6; // 이 팀 수부터 주황 태그
+    private static final int AD_POSITION = 1; // 첫 매장 바로 아래
 
     public static final class Row {
         public final MapStore store;
@@ -36,53 +37,68 @@ public class StoreListAdapter extends RecyclerView.Adapter<StoreListAdapter.Hold
         void onRowClick(@NonNull Row row);
     }
 
-    private final List<Row> rows = new ArrayList<>();
+    private List<Row> rows = Collections.emptyList();
+    private boolean hasAd;
     private final OnRowClickListener listener;
+    private final Runnable onAdClick;
 
-    public StoreListAdapter(@NonNull OnRowClickListener listener) {
+    public StoreListAdapter(@NonNull OnRowClickListener listener, @NonNull Runnable onAdClick) {
         this.listener = listener;
+        this.onAdClick = onAdClick;
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    public void submit(@NonNull List<Row> newRows) {
-        rows.clear();
-        rows.addAll(newRows);
+    public void submit(@NonNull List<Row> newRows, boolean showAd) {
+        rows = newRows;
+        hasAd = showAd && !rows.isEmpty();
         notifyDataSetChanged();
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return hasAd && position == AD_POSITION ? R.layout.item_map_ad : R.layout.item_map_store;
     }
 
     @NonNull
     @Override
-    public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_map_store, parent, false);
-        return new Holder(view);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(viewType, parent, false);
+        if (viewType == R.layout.item_map_ad) {
+            view.setOnClickListener(v -> onAdClick.run());
+            return new RecyclerView.ViewHolder(view) {};
+        }
+        return new Holder(view, listener);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Holder holder, int position) {
-        Row row = rows.get(position);
-        holder.bind(row);
-        holder.itemView.setOnClickListener(v -> listener.onRowClick(row));
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        if (holder instanceof Holder) {
+            int rowIndex = hasAd && position > AD_POSITION ? position - 1 : position;
+            ((Holder) holder).bind(rows.get(rowIndex));
+        }
     }
 
     @Override
     public int getItemCount() {
-        return rows.size();
+        return rows.size() + (hasAd ? 1 : 0);
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
         private final TextView name;
         private final TextView meta;
         private final TextView tag;
+        private Row boundRow;
 
-        Holder(@NonNull View itemView) {
+        Holder(@NonNull View itemView, @NonNull OnRowClickListener listener) {
             super(itemView);
             name = itemView.findViewById(R.id.row_name);
             meta = itemView.findViewById(R.id.row_meta);
             tag = itemView.findViewById(R.id.row_tag);
+            itemView.setOnClickListener(v -> listener.onRowClick(boundRow));
         }
 
         void bind(@NonNull Row row) {
+            boundRow = row;
             Context context = itemView.getContext();
             MapStore store = row.store;
 
