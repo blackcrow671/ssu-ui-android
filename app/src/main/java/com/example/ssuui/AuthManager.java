@@ -404,6 +404,7 @@ public class AuthManager {
 
     // 회원가입 및 로그인 시 오류 메시지 반환
     private String toMessage(Exception e) {
+        android.util.Log.e("AuthManager", "Firebase 오류", e);
         if (e instanceof FirebaseAuthUserCollisionException)
             return "이미 사용 중인 아이디예요.";
         if (e instanceof FirebaseAuthInvalidCredentialsException

@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 
 import com.bumptech.glide.Glide;
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.PhotoFiles;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.map.LocationPickActivity;
@@ -44,7 +45,9 @@ public class StoreInfoActivity extends StoreStepActivity {
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri == null || draft.photoUris.size() >= MAX_PHOTOS) return;
-                draft.photoUris.add(uri.toString());
+                String copied = PhotoFiles.copyToApp(this, uri);   // 추가
+                if (copied == null) return;                         // 추가
+                draft.photoUris.add(copied);                        // uri.toString() → copied
                 renderPhotos();
             });
 

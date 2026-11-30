@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.IntentCompat;
 
 import com.bumptech.glide.Glide;
+import com.example.ssuui.PhotoFiles;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreDraft;
@@ -51,7 +52,9 @@ public class MenuEditActivity extends AppCompatActivity {
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri == null) return;
-                photoUri = uri.toString();
+                String copied = PhotoFiles.copyToApp(this, uri);   // 추가
+                if (copied == null) return;                         // 추가
+                photoUri = copied;                                  // uri.toString() → copied
                 renderPhoto();
             });
 

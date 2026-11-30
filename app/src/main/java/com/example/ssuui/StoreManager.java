@@ -230,12 +230,18 @@ public class StoreManager {
             }
 
             StorageReference ref = root.child(pathPrefix + i + ".jpg");
-            tasks.add(ref.putFile(Uri.parse(u))
-                    .continueWithTask(t -> {
-                        if (!t.isSuccessful()) throw t.getException();
-                        return ref.getDownloadUrl();
-                    })
-                    .continueWith(t -> t.getResult().toString()));
+            Task<String> upload;
+            try {
+                upload = ref.putFile(Uri.parse(u))
+                        .continueWithTask(t -> {
+                            if (!t.isSuccessful()) throw t.getException();
+                            return ref.getDownloadUrl();
+                        })
+                        .continueWith(t -> t.getResult().toString());
+            } catch (Exception e) {
+                upload = Tasks.forException(e);   // 예외를 '실패한 Task'로 바꿔서 onFailure로 보냄
+            }
+            tasks.add(upload);
         }
 
         return Tasks.whenAllSuccess(tasks).continueWith(t -> {
