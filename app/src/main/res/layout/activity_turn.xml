@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    순서 도달 (Figma: C6) · 어두운 바탕 + 화면 발광, 「내 순서예요!」 배지,
+    대기 번호 + 입장 제한시간 카운트다운 링, 다감각 알림 상태 pill
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/turn_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dark_bg"
+    tools:context=".customer.TurnActivity">
+
+    <!-- 화면 발광: 알림 방법에 화면 빛이 있으면 깜빡임 (시스템 바 뒤까지 덮도록 여백 없이) -->
+    <View
+        android:id="@+id/turn_glow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@drawable/bg_screen_glow"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/turn_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/turn_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding_horizontal"
+                android:paddingTop="40dp"
+                android:paddingEnd="@dimen/screen_padding_horizontal"
+                android:paddingBottom="24dp"
+                android:visibility="invisible"
+                tools:visibility="visible">
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.Maeum.TurnBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:clickable="false"
+                    android:text="@string/turn_badge"
+                    tools:ignore="UnusedAttribute" />
+
+                <TextView
+                    android:id="@+id/turn_store"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                    android:textColor="@color/on_dark_variant"
+                    tools:text="성수동 파스타" />
+
+                <!-- 카운트다운 링 + 대기 번호 -->
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp">
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/turn_ring"
+                        style="@style/Widget.Maeum.CountdownRing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        tools:max="180"
+                        tools:progress="161" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/turn_number_label"
+                            android:textAppearance="@style/TextAppearance.Maeum.LabelSmall"
+                            android:textColor="@color/on_dark_variant" />
+
+                        <TextView
+                            android:id="@+id/turn_number"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Maeum.DisplayTicket"
+                            android:textColor="@color/on_dark"
+                            tools:text="23" />
+
+                        <TextView
+                            android:id="@+id/turn_remaining"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Maeum.TitleLarge"
+                            android:textColor="@color/glow"
+                            tools:text="2:41" />
+
+                        <TextView
+                            android:id="@+id/turn_remaining_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                            android:textColor="@color/on_dark_variant"
+                            tools:text="남은 입장 시간" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/turn_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:textColor="@color/on_dark"
+                    tools:text="3분 안에 매장으로 와 주세요.\n도착하면 직원에게 대기 번호를 보여 주세요." />
+
+                <!-- 다감각 알림 상태 (울리는 동안만) -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/turn_alarms"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    app:chipSpacingHorizontal="8dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/turn_alarm_vibrate"
+                        style="@style/Widget.Maeum.AlarmPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:text="@string/turn_alarm_vibrate"
+                        app:chipIcon="@drawable/ic_vibration" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/turn_alarm_light"
+                        style="@style/Widget.Maeum.AlarmPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:text="@string/turn_alarm_light"
+                        app:chipIcon="@drawable/ic_glow" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/turn_alarm_voice"
+                        style="@style/Widget.Maeum.AlarmPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:text="@string/turn_alarm_voice"
+                        app:chipIcon="@drawable/ic_volume" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding_horizontal">
+
+            <Button
+                android:id="@+id/turn_stop_alerts"
+                style="@style/Widget.Maeum.Button.Alert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/turn_stop_alerts"
+                android:visibility="gone"
+                app:icon="@drawable/ic_notify_off"
+                tools:visibility="visible" />
+
+            <Button
+                android:id="@+id/turn_cancel"
+                style="@style/Widget.Maeum.Button.AlertOutlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/turn_cancel" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/turn_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        app:indicatorColor="@color/glow" />
+
+</FrameLayout>

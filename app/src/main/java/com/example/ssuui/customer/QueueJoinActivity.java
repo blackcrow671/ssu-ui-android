@@ -26,23 +26,31 @@ import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
 import com.example.ssuui.StoreQr;
+import com.example.ssuui.Ticket;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * 대기 등록 (손님). 매장 정보(사진·대기 현황·공지·메뉴)를 보여 주고 인원과 휴대전화 번호를 받아 대기열에 넣는다.
  * QR 스캔 화면에서 열거나, 기본 카메라 앱으로 매장 QR(maeumdaegi://store/{storeId})을 찍으면 바로 열린다.
- * 등록되면 등록 완료 화면(JoinDoneActivity)으로 넘어간다.
+ * 등록되면 대기 현황 화면(WaitingActivity)으로 넘어간다. 순서 알림 방법(진동·화면 빛·음성 안내)도 여기서 고른다.
  */
 public class QueueJoinActivity extends AppCompatActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.customer.extra.STORE_ID";
     private static final String STATE_PARTY_SIZE = "partySize";
     private static final int DEFAULT_PARTY_SIZE = 2;
+    // QueueManager.joinQueue 가 받는 인원 범위
+    private static final int MIN_PARTY_SIZE = 1;
+    private static final int MAX_PARTY_SIZE = 20;
 
     @Nullable private String storeId;
     @Nullable private StoreDetail store;
@@ -69,6 +77,9 @@ public class QueueJoinActivity extends AppCompatActivity {
     private TextView partyValue;
     private TextInputEditText phoneInput;
     private CheckBox consent;
+    private Chip alertVibrate;
+    private Chip alertLight;
+    private Chip alertVoice;
     private TextView errorView;
     private TextView blockedView;
     private Button submitButton;
@@ -115,6 +126,9 @@ public class QueueJoinActivity extends AppCompatActivity {
         partyValue = findViewById(R.id.join_party_value);
         phoneInput = findViewById(R.id.join_phone);
         consent = findViewById(R.id.join_consent);
+        alertVibrate = findViewById(R.id.join_alert_vibrate);
+        alertLight = findViewById(R.id.join_alert_light);
+        alertVoice = findViewById(R.id.join_alert_voice);
         errorView = findViewById(R.id.join_error);
         blockedView = findViewById(R.id.join_blocked);
         submitButton = findViewById(R.id.join_submit);
@@ -125,6 +139,11 @@ public class QueueJoinActivity extends AppCompatActivity {
         partyMinus.setOnClickListener(v -> setPartySize(partySize - 1));
         partyPlus.setOnClickListener(v -> setPartySize(partySize + 1));
         setPartySize(partySize);
+        // 지난번에 고른 알림 방법 (화면을 돌리면 Chip 이 체크 상태를 스스로 되살림)
+        Set<String> modes = AlertModes.load(this);
+        alertVibrate.setChecked(modes.contains(AlertModes.VIBRATE));
+        alertLight.setChecked(modes.contains(AlertModes.LIGHT));
+        alertVoice.setChecked(modes.contains(AlertModes.VOICE));
 
         phoneInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_DONE) return false;
@@ -196,7 +215,7 @@ public class QueueJoinActivity extends AppCompatActivity {
         }
         menuSection.setVisibility(detail.menus.isEmpty() ? View.GONE : View.VISIBLE);
 
-        String blocked = detail.blockReason();
+        String blocked = detail.blockReason(this);
         blockedView.setText(blocked);
         blockedView.setVisibility(blocked == null ? View.GONE : View.VISIBLE);
         submitButton.setEnabled(blocked == null);
@@ -206,7 +225,7 @@ public class QueueJoinActivity extends AppCompatActivity {
 
     /** 대기 현황 태그 + 설명 (상태 태그 스타일과 같은 색 짝, 회색 태그만 요약 패널 위에서 보이게 한 단계 진하게) */
     private void renderWait(@NonNull StoreDetail detail) {
-        String blocked = detail.blockReason();
+        String blocked = detail.blockReason(this);
         if ("paused".equals(detail.status)) {
             paintWaitTag(getString(R.string.join_tag_paused), R.color.surface_container_high, R.color.outline, R.color.on_surface_variant);
         } else if (blocked != null && !"open".equals(detail.status)) {
@@ -256,28 +275,33 @@ public class QueueJoinActivity extends AppCompatActivity {
     // ───────────────────────────── 대기 등록 ─────────────────────────────
 
     private void setPartySize(int size) {
-        partySize = Math.max(QueueManager.MIN_PARTY_SIZE, Math.min(QueueManager.MAX_PARTY_SIZE, size));
+        partySize = Math.max(MIN_PARTY_SIZE, Math.min(MAX_PARTY_SIZE, size));
         partyValue.setText(getString(R.string.join_party_value, partySize));
-        partyMinus.setEnabled(!joining && partySize > QueueManager.MIN_PARTY_SIZE);
-        partyPlus.setEnabled(!joining && partySize < QueueManager.MAX_PARTY_SIZE);
+        partyMinus.setEnabled(!joining && partySize > MIN_PARTY_SIZE);
+        partyPlus.setEnabled(!joining && partySize < MAX_PARTY_SIZE);
     }
 
     private void submit() {
-        StoreDetail detail = store;
-        if (joining || detail == null || storeId == null || !submitButton.isEnabled()) return;
+        String id = storeId;
+        if (joining || store == null || id == null || !submitButton.isEnabled()) return;
         if (!consent.isChecked()) {
             Screens.showError(errorView, getString(R.string.join_consent_needed));
             return;
         }
+        List<String> alertModes = selectedAlertModes();
+        if (alertModes.isEmpty()) {
+            Screens.showError(errorView, getString(R.string.join_alert_needed));
+            return;
+        }
         Screens.showError(errorView, null);
         setJoining(true);
-        QueueManager.getInstance().joinQueue(storeId, partySize, Screens.text(phoneInput),
+        QueueManager.getInstance().joinQueue(id, partySize, Screens.text(phoneInput), alertModes,
                 new QueueManager.JoinCallback() {
                     @Override
-                    public void onSuccess(QueueManager.Ticket ticket) {
+                    public void onSuccess(Ticket ticket, int teamsAhead, int estimatedMinutes) {
                         if (Screens.isGone(QueueJoinActivity.this)) return;
-                        startActivity(JoinDoneActivity.newIntent(QueueJoinActivity.this, detail.name, ticket.number,
-                                ticket.teamsAhead, detail.minutesPerTeam, partySize, detail.entryLimitMinutes));
+                        AlertModes.save(QueueJoinActivity.this, alertModes);
+                        startActivity(WaitingActivity.newIntent(QueueJoinActivity.this, id, ticket.ticketId));
                         finish();
                     }
 
@@ -290,6 +314,16 @@ public class QueueJoinActivity extends AppCompatActivity {
                 });
     }
 
+    /** 고른 순서 알림 방법 (QueueManager.joinQueue 의 알림방법리스트 값) */
+    @NonNull
+    private List<String> selectedAlertModes() {
+        List<String> modes = new ArrayList<>();
+        if (alertVibrate.isChecked()) modes.add(AlertModes.VIBRATE);
+        if (alertLight.isChecked()) modes.add(AlertModes.LIGHT);
+        if (alertVoice.isChecked()) modes.add(AlertModes.VOICE);
+        return modes;
+    }
+
     private void setJoining(boolean joining) {
         this.joining = joining;
         blockBackWhileJoining.setEnabled(joining);
@@ -297,6 +331,9 @@ public class QueueJoinActivity extends AppCompatActivity {
         submitButton.setText(joining ? R.string.join_submitting : R.string.join_submit);
         phoneInput.setEnabled(!joining);
         consent.setEnabled(!joining);
+        alertVibrate.setEnabled(!joining);
+        alertLight.setEnabled(!joining);
+        alertVoice.setEnabled(!joining);
         setPartySize(partySize);
     }
 

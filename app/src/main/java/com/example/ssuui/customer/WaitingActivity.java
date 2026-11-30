@@ -1,0 +1,322 @@
+package com.example.ssuui.customer;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
+
+import com.example.ssuui.MainActivity;
+import com.example.ssuui.QueueManager;
+import com.example.ssuui.R;
+import com.example.ssuui.Screens;
+import com.example.ssuui.StoreInfo;
+import com.example.ssuui.Ticket;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 대기 현황 (손님). 대기 번호, 내 앞 대기 팀, 예상 대기 시간을 실시간으로 보여 주고 대기를 취소할 수 있다.
+ * 대기 등록이 끝나면 열리고, 닫아도 메인의 「대기 중인 매장」에서 다시 열 수 있다.
+ * 사장님이 호출하면 순서 도달 화면(TurnActivity)으로 넘어가고, 대기가 끝나면(취소 · 불참 · 입장) 결과를 보여 준다.
+ * 순서 알림은 이 화면이 보일 때 울리므로 기다리는 동안 화면을 켜 둔다.
+ */
+public class WaitingActivity extends AppCompatActivity {
+
+    private static final String EXTRA_STORE_ID = "com.example.ssuui.customer.extra.STORE_ID";
+    private static final String EXTRA_TICKET_ID = "com.example.ssuui.customer.extra.TICKET_ID";
+
+    private String storeId;
+    private String ticketId;
+    @Nullable private ListenerRegistration waitReg;
+    private boolean cancelling;
+    private boolean leaving;
+
+    private View root;
+    private View content;
+    private View progress;
+    private View ended;
+    private View errorGroup;
+    private TextView errorText;
+    private TextView statusTag;
+    private TextView storeView;
+    private TextView numberView;
+    private TextView aheadView;
+    private TextView timeView;
+    private TextView partyView;
+    private View entryCard;
+    private TextView entryNotice;
+    private View noticeCard;
+    private TextView noticeText;
+    private ImageView endedIcon;
+    private TextView endedTitle;
+    private TextView endedBody;
+    private Button cancelButton;
+    private Button homeButton;
+
+    /** 대기 등록 직후, 또는 메인의 「대기 중인 매장」에서 열 때 */
+    @NonNull
+    public static Intent newIntent(@NonNull Context context, @NonNull String storeId, @NonNull String ticketId) {
+        return new Intent(context, WaitingActivity.class)
+                .putExtra(EXTRA_STORE_ID, storeId)
+                .putExtra(EXTRA_TICKET_ID, ticketId);
+    }
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        storeId = getIntent().getStringExtra(EXTRA_STORE_ID);
+        ticketId = getIntent().getStringExtra(EXTRA_TICKET_ID);
+        if (storeId == null || ticketId == null) {
+            finish();
+            return;
+        }
+        Screens.setContentView(this, R.layout.activity_waiting);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        MaterialToolbar toolbar = findViewById(R.id.wait_toolbar);
+        toolbar.setNavigationOnClickListener(v -> openMain(this));
+        // 뒤로 가기도 메인으로 (대기 등록 · QR 스캔 화면으로 돌아가지 않게)
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                openMain(WaitingActivity.this);
+            }
+        });
+
+        root = findViewById(R.id.wait_root);
+        content = findViewById(R.id.wait_content);
+        progress = findViewById(R.id.wait_progress);
+        ended = findViewById(R.id.wait_ended);
+        errorGroup = findViewById(R.id.wait_error);
+        errorText = findViewById(R.id.wait_error_text);
+        statusTag = findViewById(R.id.wait_status);
+        storeView = findViewById(R.id.wait_store);
+        numberView = findViewById(R.id.wait_number);
+        aheadView = findViewById(R.id.wait_ahead);
+        timeView = findViewById(R.id.wait_time);
+        partyView = findViewById(R.id.wait_party);
+        entryCard = findViewById(R.id.wait_entry_card);
+        entryNotice = findViewById(R.id.wait_entry_notice);
+        noticeCard = findViewById(R.id.wait_notice_card);
+        noticeText = findViewById(R.id.wait_notice_text);
+        endedIcon = findViewById(R.id.wait_ended_icon);
+        endedTitle = findViewById(R.id.wait_ended_title);
+        endedBody = findViewById(R.id.wait_ended_body);
+        cancelButton = findViewById(R.id.wait_cancel);
+        homeButton = findViewById(R.id.wait_home);
+
+        ((TextView) findViewById(R.id.wait_alert_notice)).setText(getString(R.string.wait_alert_notice, alertModeNames()));
+        cancelButton.setOnClickListener(v -> {
+            if (!cancelling) confirmCancel(this, this::cancel);
+        });
+        homeButton.setOnClickListener(v -> openMain(this));
+        findViewById(R.id.wait_retry).setOnClickListener(v -> listen());
+
+        showState(progress);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (ended.getVisibility() != View.VISIBLE) listen();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stopListening();
+    }
+
+    // ───────────────────────────── 실시간 대기 정보 ─────────────────────────────
+
+    private void listen() {
+        stopListening();
+        if (content.getVisibility() != View.VISIBLE) showState(progress);
+        waitReg = QueueManager.getInstance().listenMyWaiting(storeId, ticketId, new QueueManager.WaitListener() {
+            @Override
+            public void onUpdate(Ticket ticket, StoreInfo store, int teamsAhead, int estimatedMinutes) {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                render(ticket, store, teamsAhead, estimatedMinutes);
+            }
+
+            @Override
+            public void onFailure(String message) {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                // 실패한 Listener 는 다시 붙여야 함. 보던 대기표가 있으면 그대로 두고 다시 시도만 묻는다
+                stopListening();
+                if (content.getVisibility() == View.VISIBLE) {
+                    Snackbar.make(root, message, Snackbar.LENGTH_INDEFINITE)
+                            .setAction(R.string.wait_retry, v -> listen())
+                            .show();
+                } else {
+                    errorText.setText(message);
+                    showState(errorGroup);
+                }
+            }
+        });
+    }
+
+    private void stopListening() {
+        if (waitReg != null) {
+            waitReg.remove();
+            waitReg = null;
+        }
+    }
+
+    private void render(@NonNull Ticket ticket, @NonNull StoreInfo store, int teamsAhead, int estimatedMinutes) {
+        if (leaving) return;
+        if (ticket.isCalled()) {
+            // 사장님이 호출함 → 순서 도달 화면
+            leaving = true;
+            startActivity(TurnActivity.newIntent(this, storeId, ticketId));
+            finish();
+            return;
+        }
+        if (!ticket.isActive()) {
+            showEnded(ticket.status);
+            return;
+        }
+
+        storeView.setText(store.name);
+        numberView.setText(String.valueOf(ticket.number));
+        aheadView.setText(getString(R.string.wait_ahead_value, teamsAhead));
+        timeView.setText(teamsAhead == 0
+                ? getString(R.string.wait_time_now)
+                : getString(R.string.wait_time_value, estimatedMinutes));
+        partyView.setText(getString(R.string.join_party_value, ticket.partySize));
+        if (teamsAhead == 0) {
+            paintStatus(R.string.wait_status_next, R.color.success_container, R.color.success, R.color.on_success_container);
+        } else {
+            paintStatus(R.string.wait_status_waiting, R.color.primary_container, R.color.primary, R.color.on_primary_container);
+        }
+
+        if (store.entryLimitMinutes > 0) {
+            entryNotice.setText(getString(R.string.wait_entry_notice, store.entryLimitMinutes));
+            entryCard.setVisibility(View.VISIBLE);
+        } else {
+            entryCard.setVisibility(View.GONE);
+        }
+        noticeText.setText(store.notice);
+        noticeCard.setVisibility(store.notice == null ? View.GONE : View.VISIBLE);
+        showState(content);
+    }
+
+    /** 상태 태그 (StatusTag.Info / Success 와 같은 색 짝) */
+    private void paintStatus(@StringRes int text, @ColorRes int background, @ColorRes int dot, @ColorRes int textColor) {
+        statusTag.setText(text);
+        statusTag.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, background)));
+        TextViewCompat.setCompoundDrawableTintList(statusTag, ColorStateList.valueOf(ContextCompat.getColor(this, dot)));
+        statusTag.setTextColor(ContextCompat.getColor(this, textColor));
+    }
+
+    /** 고른 알림 방법 이름 (예: "진동 · 화면 빛") */
+    @NonNull
+    private String alertModeNames() {
+        Set<String> modes = AlertModes.load(this);
+        List<String> names = new ArrayList<>();
+        if (modes.contains(AlertModes.VIBRATE)) names.add(getString(R.string.join_alert_vibrate));
+        if (modes.contains(AlertModes.LIGHT)) names.add(getString(R.string.join_alert_light));
+        if (modes.contains(AlertModes.VOICE)) names.add(getString(R.string.join_alert_voice));
+        return TextUtils.join(getString(R.string.wait_alert_separator), names);
+    }
+
+    // ───────────────────────────── 대기 끝 (취소 · 불참 · 입장) ─────────────────────────────
+
+    private void cancel() {
+        setCancelling(true);
+        QueueManager.getInstance().cancelMyTicket(storeId, ticketId, new QueueManager.ResultCallback() {
+            @Override
+            public void onSuccess() {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                setCancelling(false);
+                showEnded("cancelled");
+            }
+
+            @Override
+            public void onFailure(String message) {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                setCancelling(false);
+                Snackbar.make(root, message, Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void setCancelling(boolean cancelling) {
+        this.cancelling = cancelling;
+        cancelButton.setEnabled(!cancelling);
+        cancelButton.setText(cancelling ? R.string.wait_cancelling : R.string.wait_cancel);
+    }
+
+    /** 내가 취소함 / 사장님이 불참 처리함 / 입장 처리됨. 더 받을 소식이 없으므로 Listener 와 화면 켜 두기를 끈다 */
+    private void showEnded(@Nullable String status) {
+        stopListening();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if ("entered".equals(status)) {
+            setEnded(R.drawable.ic_check_circle, R.color.success, R.string.wait_entered_title, R.string.wait_entered_body);
+        } else if ("noshow".equals(status)) {
+            setEnded(R.drawable.ic_event_busy, R.color.error, R.string.wait_noshow_title, R.string.wait_noshow_body);
+        } else {
+            setEnded(R.drawable.ic_close, R.color.on_surface_variant, R.string.wait_cancelled_title, R.string.wait_cancelled_body);
+        }
+        showState(ended);
+    }
+
+    private void setEnded(@DrawableRes int icon, @ColorRes int tint, @StringRes int title, @StringRes int body) {
+        endedIcon.setImageResource(icon);
+        endedIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, tint)));
+        endedTitle.setText(title);
+        endedBody.setText(body);
+    }
+
+    /** 불러오는 중 / 대기표 / 대기 끝 / 오류 중 하나만. 대기 중에는 취소 버튼, 끝나면 메인으로 버튼 */
+    private void showState(@NonNull View visible) {
+        progress.setVisibility(visible == progress ? View.VISIBLE : View.GONE);
+        errorGroup.setVisibility(visible == errorGroup ? View.VISIBLE : View.GONE);
+        ended.setVisibility(visible == ended ? View.VISIBLE : View.GONE);
+        content.setVisibility(visible == content ? View.VISIBLE : View.INVISIBLE);
+        cancelButton.setVisibility(visible == content ? View.VISIBLE : View.GONE);
+        homeButton.setVisibility(visible == ended ? View.VISIBLE : View.GONE);
+    }
+
+    // ───────────────────────────── 대기 현황 · 순서 도달 화면 공통 ─────────────────────────────
+
+    /** 대기 취소는 되돌릴 수 없으므로 한 번 묻는다 */
+    static void confirmCancel(@NonNull Activity activity, @NonNull Runnable onCancel) {
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.wait_cancel_title)
+                .setMessage(R.string.wait_cancel_message)
+                .setPositiveButton(R.string.wait_cancel_confirm, (dialog, which) -> onCancel.run())
+                .setNegativeButton(R.string.wait_cancel_keep, null)
+                .show();
+    }
+
+    /** 메인으로 (QR 링크로 바로 들어와 메인이 없던 경우에도 메인을 연다) */
+    static void openMain(@NonNull Activity activity) {
+        activity.startActivity(new Intent(activity, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        activity.finish();
+    }
+}

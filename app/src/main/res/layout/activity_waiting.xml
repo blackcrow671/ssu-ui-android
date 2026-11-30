@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대기 현황 · 실시간 대기표(대기 번호 + 내 앞 대기·예상 시간·인원) + 입장 제한시간·순서 알림·매장 공지, 대기 취소 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/wait_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    tools:context=".customer.WaitingActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/wait_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_app_bar_height"
+        app:navigationContentDescription="@string/wait_close"
+        app:navigationIcon="@drawable/ic_close" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/wait_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="invisible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding_horizontal"
+                android:paddingEnd="@dimen/screen_padding_horizontal"
+                android:paddingBottom="24dp">
+
+                <!-- 대기 중 / 곧 내 순서예요 -->
+                <TextView
+                    android:id="@+id/wait_status"
+                    style="@style/Widget.Maeum.StatusTag.Info"
+                    android:accessibilityLiveRegion="polite"
+                    tools:text="대기 중" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:accessibilityHeading="true"
+                    android:gravity="center"
+                    android:text="@string/wait_heading"
+                    android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                    tools:ignore="UnusedAttribute" />
+
+                <TextView
+                    android:id="@+id/wait_store"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textColor="@color/on_surface_variant"
+                    tools:text="성수동 파스타" />
+
+                <!-- 대기표 -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Maeum.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    app:cardElevation="@dimen/elevation_2"
+                    app:contentPadding="24dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/wait_number_label"
+                            android:textAppearance="@style/TextAppearance.Maeum.LabelSmall"
+                            android:textColor="@color/on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/wait_number"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="@style/TextAppearance.Maeum.DisplayTicket"
+                            android:textColor="@color/primary"
+                            tools:text="23" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@color/outline_variant" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/wait_ahead_label"
+                                android:textColor="@color/on_surface_variant" />
+
+                            <TextView
+                                android:id="@+id/wait_ahead"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:accessibilityLiveRegion="polite"
+                                android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                                tools:text="4팀" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/wait_time_label"
+                                android:textColor="@color/on_surface_variant" />
+
+                            <TextView
+                                android:id="@+id/wait_time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                                tools:text="약 20분" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/wait_party_label"
+                                android:textColor="@color/on_surface_variant" />
+
+                            <TextView
+                                android:id="@+id/wait_party"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                                tools:text="2명" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 입장 제한시간 안내 -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/wait_entry_card"
+                    style="@style/Widget.Maeum.Card.Notice.Warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp">
+
+                    <TextView
+                        android:id="@+id/wait_entry_notice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/on_accent_container"
+                        app:drawableStartCompat="@drawable/ic_timer"
+                        app:drawableTint="@color/accent"
+                        tools:text="번호를 부르면 3분 안에\n매장으로 와 주세요." />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 순서 알림: 이 화면이 켜져 있을 때 고른 방법으로 알림 -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Maeum.Card.Notice.Info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:id="@+id/wait_alert_notice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/on_primary_container"
+                        app:drawableStartCompat="@drawable/ic_notify"
+                        app:drawableTint="@color/primary"
+                        tools:text="이 화면을 켜 두면 순서가 되었을 때 알려 드려요.\n알림: 진동 · 화면 빛" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 매장 공지 -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/wait_notice_card"
+                    style="@style/Widget.Maeum.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/join_notice_title"
+                            android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                            app:drawableStartCompat="@drawable/ic_campaign"
+                            app:drawableTint="@color/on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/wait_notice_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            tools:text="4인 이상은 직원에게 말씀해 주세요" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/wait_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="@color/primary" />
+
+        <!-- 대기가 끝났을 때 (취소 · 불참 · 입장) -->
+        <LinearLayout
+            android:id="@+id/wait_ended"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/wait_ended_icon"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                tools:src="@drawable/ic_check_circle" />
+
+            <TextView
+                android:id="@+id/wait_ended_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:accessibilityHeading="true"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                tools:ignore="UnusedAttribute"
+                tools:text="대기를 취소했어요" />
+
+            <TextView
+                android:id="@+id/wait_ended_body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/on_surface_variant"
+                tools:text="다음에 또 찾아 주세요." />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wait_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/wait_error_text"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_width="wrap_content"
+                android:visibility="visible"
+                tools:text="대기 정보를 불러오지 못했어요." />
+
+            <Button
+                android:id="@+id/wait_retry"
+                style="@style/Widget.Maeum.Button.Tonal.Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/wait_retry"
+                app:icon="@drawable/ic_replay" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/screen_padding_horizontal">
+
+        <Button
+            android:id="@+id/wait_cancel"
+            style="@style/Widget.Maeum.Button.ErrorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wait_cancel"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/wait_home"
+            style="@style/Widget.Maeum.Button.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wait_home"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</LinearLayout>

@@ -1,9 +1,11 @@
 package com.example.ssuui.customer;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.ssuui.QueueManager;
+import com.example.ssuui.R;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.ArrayList;
@@ -94,10 +96,17 @@ final class StoreDetail {
                 longOf(snap, "minutesPerTeam", 0), longOf(snap, "entryLimitMinutes", 0));
     }
 
-    /** 지금 대기 등록을 받지 않는 이유, 받으면 null (등록 기준은 QueueManager 와 같음) */
+    /** 지금 대기 등록을 받지 않는 이유, 받으면 null (등록할 때 QueueManager.joinQueue 가 같은 기준으로 한 번 더 확인) */
     @Nullable
-    String blockReason() {
-        return QueueManager.blockReason(status, pauseReason, waitingCount, maxTeams);
+    String blockReason(@NonNull Context context) {
+        if ("paused".equals(status)) {
+            return pauseReason == null
+                    ? context.getString(R.string.join_blocked_paused)
+                    : context.getString(R.string.join_blocked_paused_reason, pauseReason);
+        }
+        if (!"open".equals(status)) return context.getString(R.string.join_blocked_closed);
+        if (waitingCount >= maxTeams) return context.getString(R.string.join_blocked_full);
+        return null;
     }
 
     /** 지금 등록하면 예상 대기 시간(분) */

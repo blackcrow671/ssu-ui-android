@@ -12,6 +12,16 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- 손님 순서 도달 알림 진동 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- 순서 도달 음성 안내(TextToSpeech) 엔진 찾기 (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -43,7 +53,7 @@
             android:name=".map.LocationPickActivity"
             android:exported="false" />
 
-        <!-- 손님 화면: 메인 → QR 스캔 → 대기 등록 → 등록 완료 -->
+        <!-- 손님 화면: 메인 → QR 스캔 → 대기 등록 → 대기 현황 → 순서 도달 -->
         <activity
             android:name=".customer.QrScanActivity"
             android:exported="false" />
@@ -64,7 +74,10 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".customer.JoinDoneActivity"
+            android:name=".customer.WaitingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".customer.TurnActivity"
             android:exported="false" />
 
         <!-- 사장님 화면: 로그인·회원가입 → 대기열 만들기 1~3단계(+ 메뉴 추가·수정) → QR 포스터 인쇄 -->

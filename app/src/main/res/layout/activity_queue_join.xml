@@ -260,6 +260,50 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="@string/join_consent" />
+
+                <!-- 순서 알림 방법 (여러 개 고를 수 있음) -->
+                <TextView
+                    style="@style/Widget.Maeum.TextField.Label"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/join_alert_label" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/join_alert_vibrate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/join_alert_vibrate"
+                        app:chipIcon="@drawable/ic_vibration"
+                        app:chipIconVisible="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/join_alert_light"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/join_alert_light"
+                        app:chipIcon="@drawable/ic_glow"
+                        app:chipIconVisible="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/join_alert_voice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/join_alert_voice"
+                        app:chipIcon="@drawable/ic_volume"
+                        app:chipIconVisible="true" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/join_alert_helper"
+                    android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                    android:textColor="@color/on_surface_variant" />
             </LinearLayout>
         </ScrollView>
 

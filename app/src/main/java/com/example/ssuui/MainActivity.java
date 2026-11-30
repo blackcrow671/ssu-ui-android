@@ -2,7 +2,10 @@ package com.example.ssuui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -10,10 +13,18 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.ssuui.customer.QrScanActivity;
+import com.example.ssuui.customer.TurnActivity;
+import com.example.ssuui.customer.WaitingActivity;
 import com.example.ssuui.map.MapActivity;
 import com.example.ssuui.owner.OwnerLoginActivity;
 
+import java.util.List;
+
 public class MainActivity extends AppCompatActivity {
+
+    private View activeCard;
+    private TextView activeTitle;
+    private TextView activeBody;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +45,58 @@ public class MainActivity extends AppCompatActivity {
         // 사장님 화면 시작: 로그인 (이미 로그인했으면 로그인 화면이 바로 내 매장으로 넘겨 줌)
         findViewById(R.id.main_owner_start).setOnClickListener(v ->
                 startActivity(new Intent(this, OwnerLoginActivity.class)));
+
+        activeCard = findViewById(R.id.main_active);
+        activeTitle = findViewById(R.id.main_active_title);
+        activeBody = findViewById(R.id.main_active_body);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        showActiveTicket();
+    }
+
+    /** 진행 중인 대기표가 있으면 맨 위에 보여 주고, 누르면 대기 현황(호출됐으면 순서 도달) 화면을 다시 연다 */
+    private void showActiveTicket() {
+        QueueManager.getInstance().getMyActiveTickets(new QueueManager.TicketsCallback() {
+            @Override
+            public void onSuccess(List<Ticket> tickets) {
+                if (Screens.isGone(MainActivity.this)) return;
+                renderActiveTicket(tickets);
+            }
+
+            @Override
+            public void onFailure(String message) {
+                // 불러오지 못하면 카드 없이 평소 메인 그대로
+                if (Screens.isGone(MainActivity.this)) return;
+                activeCard.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private void renderActiveTicket(@NonNull List<Ticket> tickets) {
+        if (tickets.isEmpty()) {
+            activeCard.setVisibility(View.GONE);
+            return;
+        }
+        // 여러 매장에 줄을 섰으면 호출된 곳을 먼저
+        Ticket chosen = tickets.get(0);
+        for (Ticket t : tickets) {
+            if (t.isCalled()) {
+                chosen = t;
+                break;
+            }
+        }
+        Ticket ticket = chosen;
+        activeTitle.setText(ticket.isCalled() ? R.string.main_active_called : R.string.main_active_waiting);
+        activeBody.setText(ticket.storeName == null
+                ? getString(R.string.main_active_number, ticket.number)
+                : getString(R.string.main_active_store_number, ticket.storeName, ticket.number));
+        activeCard.setOnClickListener(v -> startActivity(ticket.isCalled()
+                ? TurnActivity.newIntent(this, ticket.storeId, ticket.ticketId)
+                : WaitingActivity.newIntent(this, ticket.storeId, ticket.ticketId)));
+        activeCard.setVisibility(View.VISIBLE);
     }
 }
 

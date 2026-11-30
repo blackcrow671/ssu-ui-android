@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 손님 화면: 메인 → QR 스캔 → 대기 등록 → 등록 완료 -->
+<!-- 손님 화면: 메인 → QR 스캔 → 대기 등록 → 대기 현황 → 순서 도달 -->
 <resources>
     <!-- 메인 -->
     <string name="main_headline">줄 서지 말고\nQR로 기다리세요</string>
@@ -9,6 +9,12 @@
     <string name="main_scan">QR 찍고 줄서기</string>
     <string name="main_open_map">주변 매장 지도</string>
     <string name="main_owner_start">사장님이신가요? 대기열 만들기</string>
+
+    <!-- 메인: 진행 중인 대기 -->
+    <string name="main_active_waiting">대기 중인 매장이 있어요</string>
+    <string name="main_active_called">지금 입장할 차례예요!</string>
+    <string name="main_active_store_number">%1$s · 대기 번호 %2$d번</string>
+    <string name="main_active_number">대기 번호 %1$d번</string>
 
     <!-- QR 스캔 -->
     <string name="scan_title">QR 스캔</string>
@@ -51,17 +57,62 @@
     <string name="join_consent_needed">휴대전화 번호 사용에 동의해 주세요.</string>
     <string name="join_submit">대기 등록하기</string>
     <string name="join_submitting">등록하는 중…</string>
+    <string name="join_blocked_paused">지금은 대기 접수를 잠시 멈췄어요.</string>
+    <string name="join_blocked_paused_reason">지금은 대기 접수를 잠시 멈췄어요. (%1$s)</string>
+    <string name="join_blocked_closed">지금은 대기 접수를 받지 않아요.</string>
+    <string name="join_blocked_full">대기 팀이 가득 찼어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="join_alert_label">순서 알림 받을 방법</string>
+    <string name="join_alert_vibrate">진동</string>
+    <string name="join_alert_light">화면 빛</string>
+    <string name="join_alert_voice">음성 안내</string>
+    <string name="join_alert_helper">대기 현황 화면을 켜 두면 순서가 되었을 때 고른 방법으로 알려 드려요.</string>
+    <string name="join_alert_needed">순서 알림 받을 방법을 하나 이상 골라 주세요.</string>
 
-    <!-- 등록 완료 -->
-    <string name="done_close">닫기</string>
-    <string name="done_heading">대기 등록이 끝났어요</string>
-    <string name="done_number_label">대기 번호</string>
-    <string name="done_ahead_label">내 앞 대기</string>
-    <string name="done_ahead_value">%1$d팀</string>
-    <string name="done_wait_label">예상 대기 시간</string>
-    <string name="done_wait_value">약 %1$d분</string>
-    <string name="done_wait_now">곧 안내받아요</string>
-    <string name="done_party_label">인원</string>
-    <string name="done_entry_notice">번호를 부르면 %1$d분 안에\n매장으로 와 주세요.</string>
-    <string name="done_confirm">확인</string>
+    <!-- 대기 현황 -->
+    <string name="wait_close">닫기</string>
+    <string name="wait_heading">순서를 기다리고 있어요</string>
+    <string name="wait_status_waiting">대기 중</string>
+    <string name="wait_status_next">곧 내 순서예요</string>
+    <string name="wait_number_label">대기 번호</string>
+    <string name="wait_ahead_label">내 앞 대기</string>
+    <string name="wait_ahead_value">%1$d팀</string>
+    <string name="wait_time_label">예상 대기 시간</string>
+    <string name="wait_time_value">약 %1$d분</string>
+    <string name="wait_time_now">곧 안내받아요</string>
+    <string name="wait_party_label">인원</string>
+    <string name="wait_entry_notice">번호를 부르면 %1$d분 안에\n매장으로 와 주세요.</string>
+    <string name="wait_alert_notice">이 화면을 켜 두면 순서가 되었을 때 알려 드려요.\n알림: %1$s</string>
+    <string name="wait_alert_separator">" · "</string>
+    <string name="wait_retry">다시 시도</string>
+    <string name="wait_cancel">대기 취소하기</string>
+    <string name="wait_cancelling">취소하는 중…</string>
+    <string name="wait_cancel_title">대기를 취소할까요?</string>
+    <string name="wait_cancel_message">취소하면 지금 순서가 사라지고 되돌릴 수 없어요.</string>
+    <string name="wait_cancel_confirm">대기 취소</string>
+    <string name="wait_cancel_keep">계속 기다리기</string>
+    <string name="wait_cancelled_title">대기를 취소했어요</string>
+    <string name="wait_cancelled_body">다음에 또 찾아 주세요.</string>
+    <string name="wait_noshow_title">순서가 취소됐어요</string>
+    <string name="wait_noshow_body">입장 제한시간이 지나 사장님이 순서를 넘겼어요.\n다시 기다리려면 매장 QR을 다시 찍어 주세요.</string>
+    <string name="wait_entered_title">입장 처리됐어요</string>
+    <string name="wait_entered_body">기다려 주셔서 고마워요.\n즐거운 시간 보내세요!</string>
+    <string name="wait_home">메인으로</string>
+
+    <!-- 순서 도달 -->
+    <string name="turn_badge">내 순서예요!</string>
+    <string name="turn_number_label">대기 번호</string>
+    <string name="turn_remaining_label">남은 입장 시간</string>
+    <string name="turn_late_label">입장 제한시간이 지났어요</string>
+    <string name="turn_remaining_value">%1$d:%2$02d</string>
+    <string name="turn_late_value">+%1$d:%2$02d</string>
+    <string name="turn_message">%1$d분 안에 매장으로 와 주세요.\n도착하면 직원에게 대기 번호를 보여 주세요.</string>
+    <string name="turn_message_late">서둘러 매장으로 와 주세요.\n늦으면 순서가 넘어갈 수 있어요.</string>
+    <string name="turn_message_no_limit">매장으로 와 주세요.\n도착하면 직원에게 대기 번호를 보여 주세요.</string>
+    <string name="turn_alarm_vibrate">진동 중</string>
+    <string name="turn_alarm_light">화면 깜빡임</string>
+    <string name="turn_alarm_voice">음성 안내</string>
+    <string name="turn_voice">%1$d번 손님, 순서가 되었어요. %2$d분 안에 매장으로 와 주세요.</string>
+    <string name="turn_voice_no_limit">%1$d번 손님, 순서가 되었어요. 매장으로 와 주세요.</string>
+    <string name="turn_stop_alerts">알림 끄기</string>
+    <string name="turn_cancel">대기 취소</string>
 </resources>
