@@ -23,7 +23,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 /**
  * 사장님 로그인 (사장님 화면의 시작).
- * 로그인되면 내 매장이 있는지 보고, 없으면 대기열 만들기(1 / 3)로, 있으면 그 매장의 QR 포스터 화면으로 간다.
+ * 로그인되면 내 매장이 있는지 보고, 없으면 대기열 만들기(1 / 3)로, 있으면 그 매장의 대기열 관리 화면으로 간다.
  * 이미 로그인한 상태로 들어오면 폼 없이 바로 넘어간다. 아이디 찾기 · 비밀번호 재설정도 여기서 연다.
  */
 public class OwnerLoginActivity extends AppCompatActivity {
@@ -120,7 +120,7 @@ public class OwnerLoginActivity extends AppCompatActivity {
                 });
     }
 
-    /** 로그인된 계정의 매장으로: 매장이 없으면 대기열 만들기, 있으면 QR 포스터 */
+    /** 로그인된 계정의 매장으로: 매장이 없으면 대기열 만들기, 있으면 대기열 관리 */
     private void openMyStore() {
         StoreManager.getInstance().getMyStoreId(new StoreManager.StoreIdCallback() {
             @Override
@@ -128,7 +128,7 @@ public class OwnerLoginActivity extends AppCompatActivity {
                 if (Screens.isGone(OwnerLoginActivity.this)) return;
                 startActivity(storeId == null
                         ? new Intent(OwnerLoginActivity.this, StoreInfoActivity.class)
-                        : QrPosterActivity.newIntent(OwnerLoginActivity.this, storeId));
+                        : QueueDashboardActivity.newIntent(OwnerLoginActivity.this, storeId));
                 finish();
             }
 

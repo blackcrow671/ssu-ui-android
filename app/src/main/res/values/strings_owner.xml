@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 사장님 화면: 로그인·회원가입 → 대기열 만들기(1~3단계) → QR 포스터 인쇄 -->
+<!-- 사장님 화면: 로그인·회원가입 → 대기열 만들기(1~3단계) → QR 포스터 인쇄 · 대기열 관리 -->
 <resources>
     <string name="owner_back">뒤로 가기</string>
     <string name="owner_close">닫기</string>
@@ -152,4 +152,31 @@
     <string name="poster_step3_body">%1$d분 안에 와 주세요</string>
     <string name="poster_footer">휴대전화 번호는 순서 알림에만 쓰고, 입장하면 바로 지워요.</string>
 
+    <!-- 대기열 관리 -->
+    <string name="dash_title">대기열 관리</string>
+    <string name="dash_poster">QR 포스터</string>
+    <string name="dash_running">대기 진행 중</string>
+    <string name="dash_paused">일시중단</string>
+    <string name="dash_paused_reason">일시중단 · %1$s</string>
+    <string name="dash_pause_reason_title">일시중단 사유를 골라 주세요</string>
+    <string name="dash_pause_confirm">일시중단</string>
+    <string name="dash_waiting_count">대기 %1$d팀</string>
+    <string name="dash_summary">예상 대기 약 %1$d분 · 최대 %2$d팀</string>
+    <string name="dash_call_next">다음 손님 호출</string>
+    <string name="dash_called">%1$d번 손님을 호출했어요</string>
+    <string name="dash_list_title">대기 손님 %1$d팀</string>
+    <string name="dash_empty_title">기다리는 손님이 없어요</string>
+    <string name="dash_empty_body">손님이 QR로 대기 등록하면 여기에 보여요</string>
+    <string name="dash_ticket_number">%1$d번</string>
+    <string name="dash_party">%1$d명</string>
+    <string name="dash_tag_waiting">대기 중</string>
+    <string name="dash_tag_called">호출됨 · %1$s 남음</string>
+    <string name="dash_tag_late">지연 · +%1$s</string>
+    <string name="dash_enter">입장 처리</string>
+    <string name="dash_recall">재호출</string>
+    <string name="dash_no_show">불참</string>
+    <string name="dash_enter_title">%1$d번 손님을 입장 처리할까요?</string>
+    <string name="dash_no_show_title">%1$d번 손님을 불참 처리할까요?</string>
+    <string name="dash_no_show_message">손님 화면에 순서 취소 안내가 떠요.</string>
+    <string name="dash_recalled">%1$d번 손님에게 다시 알렸어요</string>
 </resources>

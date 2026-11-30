@@ -80,7 +80,7 @@
             android:name=".customer.TurnActivity"
             android:exported="false" />
 
-        <!-- 사장님 화면: 로그인·회원가입 → 대기열 만들기 1~3단계(+ 메뉴 추가·수정) → QR 포스터 인쇄 -->
+        <!-- 사장님 화면: 로그인·회원가입 → 대기열 만들기 1~3단계(+ 메뉴 추가·수정) → QR 포스터 인쇄 · 대기열 관리 -->
         <activity
             android:name=".owner.OwnerLoginActivity"
             android:exported="false"
@@ -106,6 +106,9 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".owner.QrPosterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".owner.QueueDashboardActivity"
             android:exported="false" />
         <activity
             android:name=".owner.OwnerFindAccountActivity"

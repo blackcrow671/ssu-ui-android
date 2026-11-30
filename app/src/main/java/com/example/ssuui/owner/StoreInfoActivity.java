@@ -140,7 +140,10 @@ public class StoreInfoActivity extends StoreStepActivity {
 
     @Override
     protected void onStoreCreated(@NonNull String storeId) {
-        startActivity(QrPosterActivity.newIntent(this, storeId));
+        // 포스터를 닫으면 대기열 관리로
+        startActivities(new Intent[]{
+                QueueDashboardActivity.newIntent(this, storeId),
+                QrPosterActivity.newIntent(this, storeId)});
         finish();
     }
 

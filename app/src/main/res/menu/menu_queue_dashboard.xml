@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대기열 관리 상단 바(어두운 바탕): QR 포스터 · 로그아웃 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_poster"
+        android:icon="@drawable/ic_qr"
+        android:title="@string/dash_poster"
+        app:iconTint="@color/on_dark"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/owner_logout"
+        app:showAsAction="never" />
+</menu>
