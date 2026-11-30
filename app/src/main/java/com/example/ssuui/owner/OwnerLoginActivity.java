@@ -17,13 +17,14 @@ import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseUser;
 
 /**
  * 사장님 로그인 (사장님 화면의 시작).
  * 로그인되면 내 매장이 있는지 보고, 없으면 대기열 만들기(1 / 3)로, 있으면 그 매장의 QR 포스터 화면으로 간다.
- * 이미 로그인한 상태로 들어오면 폼 없이 바로 넘어간다.
+ * 이미 로그인한 상태로 들어오면 폼 없이 바로 넘어간다. 아이디 찾기 · 비밀번호 재설정도 여기서 연다.
  */
 public class OwnerLoginActivity extends AppCompatActivity {
 
@@ -35,6 +36,8 @@ public class OwnerLoginActivity extends AppCompatActivity {
     private TextView errorView;
     private Button submitButton;
     private Button signUpButton;
+    private Button findIdButton;
+    private Button findPasswordButton;
 
     // 회원가입을 마치면 가입한 계정으로 로그인된 상태라 바로 내 매장으로 이어 간다
     private final ActivityResultLauncher<Intent> signUp = registerForActivityResult(
@@ -42,6 +45,19 @@ public class OwnerLoginActivity extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK) {
                     setBusy(true);
                     openMyStore();
+                }
+            });
+
+    // 아이디 찾기 · 비밀번호 재설정을 마치면 그 아이디를 채우고 비밀번호 칸으로
+    private final ActivityResultLauncher<Intent> findAccount = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                if (result.getResultCode() != RESULT_OK || data == null) return;
+                idInput.setText(data.getStringExtra(OwnerFindAccountActivity.EXTRA_LOGIN_ID));
+                passwordInput.setText(null);
+                passwordInput.requestFocus();
+                if (data.getBooleanExtra(OwnerFindAccountActivity.EXTRA_PASSWORD_RESET, false)) {
+                    Snackbar.make(form, R.string.login_password_reset_done, Snackbar.LENGTH_LONG).show();
                 }
             });
 
@@ -61,6 +77,8 @@ public class OwnerLoginActivity extends AppCompatActivity {
         errorView = findViewById(R.id.login_error);
         submitButton = findViewById(R.id.login_submit);
         signUpButton = findViewById(R.id.login_sign_up);
+        findIdButton = findViewById(R.id.login_find_id);
+        findPasswordButton = findViewById(R.id.login_find_password);
 
         passwordInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_DONE) return false;
@@ -70,6 +88,10 @@ public class OwnerLoginActivity extends AppCompatActivity {
         submitButton.setOnClickListener(v -> submit());
         signUpButton.setOnClickListener(v ->
                 signUp.launch(new Intent(this, OwnerSignUpActivity.class)));
+        findIdButton.setOnClickListener(v ->
+                findAccount.launch(OwnerFindAccountActivity.newFindIdIntent(this)));
+        findPasswordButton.setOnClickListener(v ->
+                findAccount.launch(OwnerFindAccountActivity.newResetPasswordIntent(this, Screens.textOrNull(idInput))));
 
         if (AuthManager.getInstance().isLoggedIn()) {
             showChecking(true);
@@ -130,6 +152,8 @@ public class OwnerLoginActivity extends AppCompatActivity {
     private void setBusy(boolean busy) {
         submitButton.setEnabled(!busy);
         signUpButton.setEnabled(!busy);
+        findIdButton.setEnabled(!busy);
+        findPasswordButton.setEnabled(!busy);
         idInput.setEnabled(!busy);
         passwordInput.setEnabled(!busy);
         submitButton.setText(busy ? R.string.login_submitting : R.string.login_submit);

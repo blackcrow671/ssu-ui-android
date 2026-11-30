@@ -19,6 +19,9 @@
     <string name="login_submitting">로그인하는 중…</string>
     <string name="login_checking">로그인 정보를 확인하고 있어요</string>
     <string name="login_sign_up">처음이신가요? 회원가입</string>
+    <string name="login_find_id">아이디 찾기</string>
+    <string name="login_find_password">비밀번호 찾기</string>
+    <string name="login_password_reset_done">비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.</string>
 
     <!-- 회원가입 -->
     <string name="signup_title">회원가입</string>
@@ -31,6 +34,31 @@
     <string name="signup_phone_helper">‘-’ 없이 숫자만 입력해도 돼요</string>
     <string name="signup_submit">가입하기</string>
     <string name="signup_submitting">가입하는 중…</string>
+
+    <!-- 휴대전화 문자 인증 (회원가입 · 아이디 찾기 · 비밀번호 재설정 공통) -->
+    <string name="phone_code_send">인증번호 받기</string>
+    <string name="phone_code_resend">다시 받기</string>
+    <string name="phone_code_sending">보내는 중…</string>
+    <string name="phone_code_label">인증번호</string>
+    <string name="phone_code_hint">6자리 숫자</string>
+    <string name="phone_code_helper">문자로 받은 인증번호 6자리를 입력해 주세요.</string>
+    <string name="phone_code_auto">문자를 확인해서 자동으로 인증했어요.</string>
+
+    <!-- 아이디 찾기 · 비밀번호 재설정 -->
+    <string name="find_id_title">아이디 찾기</string>
+    <string name="find_id_heading">가입할 때 쓴 번호로 찾아요</string>
+    <string name="find_id_description">휴대전화 번호로 받은 인증번호를 입력하면\n가입한 아이디를 알려 드려요.</string>
+    <string name="find_id_submit">아이디 찾기</string>
+    <string name="find_id_submitting">찾는 중…</string>
+    <string name="find_id_result_label">가입한 아이디</string>
+    <string name="find_id_login">이 아이디로 로그인</string>
+    <string name="reset_title">비밀번호 재설정</string>
+    <string name="reset_heading">새 비밀번호를 정해 주세요</string>
+    <string name="reset_description">아이디와 가입할 때 쓴 휴대전화 번호를 확인한 뒤\n비밀번호를 바꿔요.</string>
+    <string name="reset_new_password_label">새 비밀번호</string>
+    <string name="reset_new_password_hint">새 비밀번호 입력</string>
+    <string name="reset_submit">비밀번호 바꾸기</string>
+    <string name="reset_submitting">바꾸는 중…</string>
 
     <!-- 대기열 만들기 공통 -->
     <string name="store_create_title">대기열 만들기</string>
@@ -123,4 +151,5 @@
     <string name="poster_step3_title">진동 오면 입장</string>
     <string name="poster_step3_body">%1$d분 안에 와 주세요</string>
     <string name="poster_footer">휴대전화 번호는 순서 알림에만 쓰고, 입장하면 바로 지워요.</string>
+
 </resources>

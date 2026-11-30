@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 사장님 아이디 찾기 · 비밀번호 재설정 (같은 화면, 모드에 따라 아이디 · 새 비밀번호 칸만 다름) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    tools:context=".owner.OwnerFindAccountActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/find_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_app_bar_height"
+        app:navigationContentDescription="@string/owner_back"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        tools:title="@string/find_id_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingTop="16dp"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/find_heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                tools:ignore="UnusedAttribute"
+                tools:text="@string/find_id_heading" />
+
+            <TextView
+                android:id="@+id/find_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/on_surface_variant"
+                tools:text="@string/find_id_description" />
+
+            <!-- 입력 (아이디를 찾으면 숨김) -->
+            <LinearLayout
+                android:id="@+id/find_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 아이디 (비밀번호 재설정만) -->
+                <LinearLayout
+                    android:id="@+id/find_id_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        style="@style/Widget.Maeum.TextField.Label"
+                        android:layout_marginTop="24dp"
+                        android:labelFor="@id/find_id"
+                        android:text="@string/login_id_label" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/find_id"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="username"
+                            android:hint="@string/login_id_hint"
+                            android:imeOptions="actionNext"
+                            android:inputType="text"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <include layout="@layout/view_phone_code" />
+
+                <!-- 새 비밀번호 (비밀번호 재설정만) -->
+                <LinearLayout
+                    android:id="@+id/find_new_password_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        style="@style/Widget.Maeum.TextField.Label"
+                        android:layout_marginTop="20dp"
+                        android:labelFor="@id/find_new_password"
+                        android:text="@string/reset_new_password_label" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:endIconMode="password_toggle"
+                        app:helperText="@string/signup_password_helper">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/find_new_password"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="newPassword"
+                            android:hint="@string/reset_new_password_hint"
+                            android:imeOptions="actionDone"
+                            android:inputType="textPassword"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 찾은 아이디 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/find_result"
+                style="@style/Widget.Maeum.Card.Notice.Success"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/find_id_result_label"
+                        android:textAppearance="@style/TextAppearance.Maeum.LabelSmall"
+                        android:textColor="@color/on_success_container" />
+
+                    <TextView
+                        android:id="@+id/find_result_id"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                        android:textColor="@color/on_success_container"
+                        android:textIsSelectable="true"
+                        tools:text="maeum01" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/find_error"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_marginTop="16dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/screen_padding_horizontal">
+
+        <Button
+            android:id="@+id/find_submit"
+            style="@style/Widget.Maeum.Button.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="@string/find_id_submit" />
+    </FrameLayout>
+
+</LinearLayout>

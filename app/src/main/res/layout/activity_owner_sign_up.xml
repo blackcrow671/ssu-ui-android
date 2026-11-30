@@ -93,28 +93,7 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                style="@style/Widget.Maeum.TextField.Label"
-                android:layout_marginTop="20dp"
-                android:labelFor="@id/signup_phone"
-                android:text="@string/signup_phone_label" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/signup_phone_helper">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/signup_phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="phone"
-                    android:hint="@string/signup_phone_hint"
-                    android:imeOptions="actionDone"
-                    android:inputType="phone"
-                    android:maxLength="13"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+            <include layout="@layout/view_phone_code" />
 
             <TextView
                 android:id="@+id/signup_error"

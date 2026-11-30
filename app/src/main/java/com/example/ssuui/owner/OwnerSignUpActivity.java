@@ -1,7 +1,6 @@
 package com.example.ssuui.owner;
 
 import android.os.Bundle;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -18,13 +17,13 @@ import com.google.firebase.auth.FirebaseUser;
 /**
  * 사장님 회원가입. 로그인 화면에서 열고, 가입에 성공하면 RESULT_OK 로 돌아간다
  * (가입하면 그 계정으로 로그인된 상태라 로그인 화면이 바로 대기열 만들기로 이어 감).
- * 입력 조건과 오류 문구는 AuthManager 가 정한 것을 그대로 보여 준다.
+ * 휴대전화 번호는 문자 인증번호로 확인한다. 입력 조건과 오류 문구는 AuthManager 가 정한 것을 그대로 보여 준다.
  */
 public class OwnerSignUpActivity extends AppCompatActivity {
 
     private TextInputEditText idInput;
     private TextInputEditText passwordInput;
-    private TextInputEditText phoneInput;
+    private PhoneCodeForm phoneForm;
     private TextView errorView;
     private Button submitButton;
 
@@ -38,15 +37,11 @@ public class OwnerSignUpActivity extends AppCompatActivity {
 
         idInput = findViewById(R.id.signup_id);
         passwordInput = findViewById(R.id.signup_password);
-        phoneInput = findViewById(R.id.signup_phone);
         errorView = findViewById(R.id.signup_error);
         submitButton = findViewById(R.id.signup_submit);
 
-        phoneInput.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId != EditorInfo.IME_ACTION_DONE) return false;
-            submit();
-            return true;
-        });
+        // 인증번호를 다 쓰면 가입
+        phoneForm = new PhoneCodeForm(this, errorView, this::submit);
         submitButton.setOnClickListener(v -> submit());
     }
 
@@ -55,7 +50,7 @@ public class OwnerSignUpActivity extends AppCompatActivity {
         Screens.showError(errorView, null);
         setBusy(true);
         AuthManager.getInstance().signUp(Screens.text(idInput), Screens.rawText(passwordInput),
-                Screens.text(phoneInput),
+                phoneForm.phone(), phoneForm.code(),
                 new AuthManager.AuthCallback() {
                     @Override
                     public void onSuccess(FirebaseUser user) {
@@ -77,7 +72,7 @@ public class OwnerSignUpActivity extends AppCompatActivity {
         submitButton.setEnabled(!busy);
         idInput.setEnabled(!busy);
         passwordInput.setEnabled(!busy);
-        phoneInput.setEnabled(!busy);
+        phoneForm.setEnabled(!busy);
         submitButton.setText(busy ? R.string.signup_submitting : R.string.signup_submit);
     }
 }

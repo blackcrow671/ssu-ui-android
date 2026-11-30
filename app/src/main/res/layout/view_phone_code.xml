@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    휴대전화 번호 + 문자 인증번호 (회원가입 · 아이디 찾기 · 비밀번호 재설정 공통, owner/PhoneCodeForm 이 다룸)
+    세로 LinearLayout 안에 <include layout="@layout/view_phone_code" /> 로 넣는다
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <TextView
+        style="@style/Widget.Maeum.TextField.Label"
+        android:layout_marginTop="20dp"
+        android:labelFor="@id/phone_input"
+        android:text="@string/signup_phone_label" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:helperText="@string/signup_phone_helper">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/phone_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="phone"
+                android:hint="@string/signup_phone_hint"
+                android:imeOptions="actionDone"
+                android:inputType="phone"
+                android:maxLength="13"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 인증번호 받기 (한 번 보낸 뒤에는 다시 받기) -->
+        <Button
+            android:id="@+id/phone_send_code"
+            style="@style/Widget.Maeum.Button.Tonal.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/phone_code_send" />
+    </LinearLayout>
+
+    <!-- 인증번호 (문자를 보낸 뒤에 보임) -->
+    <LinearLayout
+        android:id="@+id/phone_code_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            style="@style/Widget.Maeum.TextField.Label"
+            android:layout_marginTop="20dp"
+            android:labelFor="@id/phone_code"
+            android:text="@string/phone_code_label" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/phone_code_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:helperText="@string/phone_code_helper">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/phone_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="smsOTPCode"
+                android:hint="@string/phone_code_hint"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLength="6"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</merge>

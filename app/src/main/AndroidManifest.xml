@@ -107,6 +107,10 @@
         <activity
             android:name=".owner.QrPosterActivity"
             android:exported="false" />
+        <activity
+            android:name=".owner.OwnerFindAccountActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
 
         <meta-data
