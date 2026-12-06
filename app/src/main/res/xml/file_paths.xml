@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- app/src/main/res/xml/file_paths.xml
+     ProManager.exportCsv 가 만든 CSV 파일을 다른 앱(카톡, 드라이브, Excel)에 공유할 수 있게 열어 주는 경로 -->
+<paths>
+    <cache-path name="exports" path="exports/" />
+</paths>

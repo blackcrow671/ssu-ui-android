@@ -15,6 +15,10 @@
     <!-- 손님 순서 도달 알림 진동 -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <!-- 순서 도달 음성 안내(TextToSpeech) 엔진 찾기 (Android 11+) -->
     <queries>
         <intent>
@@ -124,6 +128,25 @@
         <activity
             android:name=".owner.PlanActivity"
             android:exported="false" />
+
+        <service
+            android:name=".WaitingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="대기열 순서 실시간 알림" />
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
 
         <meta-data
