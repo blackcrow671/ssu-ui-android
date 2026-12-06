@@ -15,7 +15,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -24,6 +23,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.customer.QueueJoinActivity;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -49,7 +49,7 @@ import java.util.Collections;
 import java.util.List;
 
 
-public class MapActivity extends AppCompatActivity implements OnMapReadyCallback {
+public class MapActivity extends MaeumActivity implements OnMapReadyCallback {
 
     private static final LatLng CAMPUS = new LatLng(37.4963, 126.9575); // 숭실대
     // true: 내 위치를 숭실대로 고정 (에뮬레이터 시연용). 실제 GPS는 false

@@ -6,9 +6,9 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -24,7 +24,7 @@ import com.naver.maps.map.util.FusedLocationSource;
 import com.naver.maps.map.widget.LocationButtonView;
 
 // 매장 등록 1/3에서 여는 위치 고르기: 지도를 움직여 가운데 핀을 매장 위치에 맞춘다
-public class LocationPickActivity extends AppCompatActivity implements OnMapReadyCallback {
+public class LocationPickActivity extends MaeumActivity implements OnMapReadyCallback {
 
     public static final String EXTRA_LAT = "com.example.ssuui.map.extra.LAT";
     public static final String EXTRA_LNG = "com.example.ssuui.map.extra.LNG";

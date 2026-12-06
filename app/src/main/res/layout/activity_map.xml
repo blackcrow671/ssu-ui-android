@@ -6,7 +6,7 @@
     android:id="@+id/map_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     tools:context=".map.MapActivity">
 
 
@@ -27,7 +27,7 @@
             android:id="@+id/map_title_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/background">
+            android:background="?android:attr/colorBackground">
 
 
             <com.google.android.material.appbar.MaterialToolbar
@@ -139,7 +139,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                android:textColor="@color/on_surface_variant"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="4곳" />
         </LinearLayout>
 
@@ -152,7 +152,7 @@
             android:paddingBottom="32dp"
             android:text="@string/map_empty"
             android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView

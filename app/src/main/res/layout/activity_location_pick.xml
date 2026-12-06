@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".map.LocationPickActivity">
 
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:text="@string/location_pick_help"
             android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-            android:textColor="@color/on_surface_variant" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <Button
             android:id="@+id/pick_confirm"
