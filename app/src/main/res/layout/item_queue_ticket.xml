@@ -50,9 +50,9 @@
                 android:drawablePadding="4dp"
                 android:gravity="center_vertical"
                 android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                android:textColor="@color/on_surface_variant"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:drawableStartCompat="@drawable/ic_group"
-                app:drawableTint="@color/on_surface_variant"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
                 tools:text="2명" />
 
             <TextView
@@ -63,9 +63,9 @@
                 android:drawablePadding="4dp"
                 android:gravity="center_vertical"
                 android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                android:textColor="@color/on_surface_variant"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:drawableStartCompat="@drawable/ic_phone"
-                app:drawableTint="@color/on_surface_variant"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
                 tools:text="010-****-5678" />
         </LinearLayout>
 

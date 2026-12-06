@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".customer.QueueJoinActivity">
 
@@ -68,7 +68,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="생면으로 만드는 파스타 전문점" />
 
                 <!-- 대기 현황 요약 패널 -->
@@ -174,7 +174,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="16dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/colorOutlineVariant" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -303,7 +303,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/join_alert_helper"
                     android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                    android:textColor="@color/on_surface_variant" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </ScrollView>
 
@@ -364,10 +364,10 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone"
             app:drawableStartCompat="@drawable/ic_info"
-            app:drawableTint="@color/on_surface_variant"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
             tools:text="지금은 대기 접수를 잠시 멈췄어요. (재료 소진)"
             tools:visibility="visible" />
 
@@ -379,5 +379,8 @@
             android:enabled="false"
             android:text="@string/join_submit" />
     </LinearLayout>
+
+    <!-- 무료 요금제 매장이면 맨 아래 광고 띠 -->
+    <include layout="@layout/view_ad_strip" />
 
 </LinearLayout>

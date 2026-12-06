@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">마음대기</string>
+
+    <!-- 광고 (무료 요금제 매장 화면 하단 띠, AdStrip) -->
+    <string name="ad_strip_description">광고: %1$s</string>
+    <string name="ad_ssu">숭실대학교 2027 입학 안내</string>
+    <string name="ad_android_studio">Android Studio로 앱 개발</string>
+    <string name="ad_open_failed">광고 페이지를 열 수 없어요</string>
 </resources>

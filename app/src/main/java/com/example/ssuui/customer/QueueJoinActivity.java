@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -16,11 +17,12 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.bumptech.glide.Glide;
+import com.example.ssuui.AdStrip;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
@@ -43,7 +45,7 @@ import java.util.Set;
  * QR 스캔 화면에서 열거나, 기본 카메라 앱으로 매장 QR(maeumdaegi://store/{storeId})을 찍으면 바로 열린다.
  * 등록되면 대기 현황 화면(WaitingActivity)으로 넘어간다. 순서 알림 방법(진동·화면 빛·음성 안내)도 여기서 고른다.
  */
-public class QueueJoinActivity extends AppCompatActivity {
+public class QueueJoinActivity extends MaeumActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.customer.extra.STORE_ID";
     private static final String STATE_PARTY_SIZE = "partySize";
@@ -83,6 +85,7 @@ public class QueueJoinActivity extends AppCompatActivity {
     private TextView errorView;
     private TextView blockedView;
     private Button submitButton;
+    private ImageButton adStrip;
 
     // 등록하는 동안에는 화면을 떠나지 않게 (결과를 받아 대기 번호를 보여 줘야 함)
     private final OnBackPressedCallback blockBackWhileJoining = new OnBackPressedCallback(false) {
@@ -132,6 +135,7 @@ public class QueueJoinActivity extends AppCompatActivity {
         errorView = findViewById(R.id.join_error);
         blockedView = findViewById(R.id.join_blocked);
         submitButton = findViewById(R.id.join_submit);
+        adStrip = findViewById(R.id.ad_strip);
 
         if (savedInstanceState != null) {
             partySize = savedInstanceState.getInt(STATE_PARTY_SIZE, DEFAULT_PARTY_SIZE);
@@ -219,6 +223,7 @@ public class QueueJoinActivity extends AppCompatActivity {
         blockedView.setText(blocked);
         blockedView.setVisibility(blocked == null ? View.GONE : View.VISIBLE);
         submitButton.setEnabled(blocked == null);
+        AdStrip.show(adStrip, detail.id, detail.pro);
 
         showState(content);
     }
@@ -353,6 +358,7 @@ public class QueueJoinActivity extends AppCompatActivity {
         if (visible != content) {
             submitButton.setEnabled(false);
             blockedView.setVisibility(View.GONE);
+            adStrip.setVisibility(View.GONE);
             Screens.showError(errorView, null);
         }
     }

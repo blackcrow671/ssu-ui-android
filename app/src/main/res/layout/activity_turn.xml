@@ -130,6 +130,18 @@
                     android:textColor="@color/on_dark"
                     tools:text="3분 안에 매장으로 와 주세요.\n도착하면 직원에게 대기 번호를 보여 주세요." />
 
+                <!-- 쉬운 말 안내 (접근성 · 알림 설정에서 켜고 끔) -->
+                <TextView
+                    android:id="@+id/turn_easy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="@string/turn_easy_guide"
+                    android:textColor="@color/on_dark_variant"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
                 <!-- 다감각 알림 상태 (울리는 동안만) -->
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/turn_alarms"
@@ -165,6 +177,33 @@
                         android:text="@string/turn_alarm_voice"
                         app:chipIcon="@drawable/ic_volume" />
                 </com.google.android.material.chip.ChipGroup>
+
+                <!-- 울리는 동안: 음량 버튼으로도 끌 수 있음 -->
+                <TextView
+                    android:id="@+id/turn_volume_hint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="@string/turn_volume_hint"
+                    android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                    android:textColor="@color/on_dark_variant"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <!-- 알림을 끈 뒤: 알림만 멈추고 남은 시간은 계속 흐름 -->
+                <TextView
+                    android:id="@+id/turn_alerts_off"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/turn_alerts_off"
+                    android:textColor="@color/on_dark_variant"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_notify_off"
+                    app:drawableTint="@color/on_dark_variant" />
             </LinearLayout>
         </ScrollView>
 
@@ -183,6 +222,15 @@
                 android:visibility="gone"
                 app:icon="@drawable/ic_notify_off"
                 tools:visibility="visible" />
+
+            <Button
+                android:id="@+id/turn_restart_alerts"
+                style="@style/Widget.Maeum.Button.AlertOutlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/turn_restart_alerts"
+                android:visibility="gone"
+                app:icon="@drawable/ic_notify" />
 
             <Button
                 android:id="@+id/turn_cancel"

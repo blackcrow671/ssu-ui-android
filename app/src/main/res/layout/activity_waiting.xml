@@ -6,7 +6,7 @@
     android:id="@+id/wait_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".customer.WaitingActivity">
 
@@ -14,6 +14,7 @@
         android:id="@+id/wait_toolbar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/top_app_bar_height"
+        app:menu="@menu/menu_waiting"
         app:navigationContentDescription="@string/wait_close"
         app:navigationIcon="@drawable/ic_close" />
 
@@ -60,7 +61,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="성수동 파스타" />
 
                 <!-- 대기표 -->
@@ -83,7 +84,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/wait_number_label"
                             android:textAppearance="@style/TextAppearance.Maeum.LabelSmall"
-                            android:textColor="@color/on_surface_variant" />
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/wait_number"
@@ -99,7 +100,7 @@
                             android:layout_height="1dp"
                             android:layout_marginTop="16dp"
                             android:layout_marginBottom="8dp"
-                            android:background="@color/outline_variant" />
+                            android:background="?attr/colorOutlineVariant" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -113,7 +114,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/wait_ahead_label"
-                                android:textColor="@color/on_surface_variant" />
+                                android:textColor="?attr/colorOnSurfaceVariant" />
 
                             <TextView
                                 android:id="@+id/wait_ahead"
@@ -136,7 +137,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/wait_time_label"
-                                android:textColor="@color/on_surface_variant" />
+                                android:textColor="?attr/colorOnSurfaceVariant" />
 
                             <TextView
                                 android:id="@+id/wait_time"
@@ -158,7 +159,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/wait_party_label"
-                                android:textColor="@color/on_surface_variant" />
+                                android:textColor="?attr/colorOnSurfaceVariant" />
 
                             <TextView
                                 android:id="@+id/wait_party"
@@ -188,6 +189,28 @@
                         app:drawableStartCompat="@drawable/ic_timer"
                         app:drawableTint="@color/accent"
                         tools:text="번호를 부르면 3분 안에\n매장으로 와 주세요." />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 쉬운 말 안내 (접근성 · 알림 설정에서 켜고 끔) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/wait_easy_card"
+                    style="@style/Widget.Maeum.Card.Notice.Success"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:id="@+id/wait_easy_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/on_success_container"
+                        app:drawableStartCompat="@drawable/ic_accessibility"
+                        app:drawableTint="@color/success"
+                        tools:text="줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 3분 안에 가게로 와 주세요." />
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- 순서 알림: 이 화면이 켜져 있을 때 고른 방법으로 알림 -->
@@ -232,7 +255,7 @@
                             android:text="@string/join_notice_title"
                             android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
                             app:drawableStartCompat="@drawable/ic_campaign"
-                            app:drawableTint="@color/on_surface_variant" />
+                            app:drawableTint="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/wait_notice_text"
@@ -288,7 +311,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:textColor="@color/on_surface_variant"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="다음에 또 찾아 주세요." />
         </LinearLayout>
 
@@ -341,5 +364,8 @@
             android:text="@string/wait_home"
             android:visibility="gone" />
     </FrameLayout>
+
+    <!-- 무료 요금제 매장이면 맨 아래 광고 띠 -->
+    <include layout="@layout/view_ad_strip" />
 
 </LinearLayout>

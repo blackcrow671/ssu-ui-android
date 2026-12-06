@@ -97,6 +97,9 @@
     <string name="wait_entered_title">입장 처리됐어요</string>
     <string name="wait_entered_body">기다려 주셔서 고마워요.\n즐거운 시간 보내세요!</string>
     <string name="wait_home">메인으로</string>
+    <string name="wait_scan_more">다른 매장 줄서기</string>
+    <string name="wait_easy_guide">줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 %1$d분 안에 가게로 와 주세요.</string>
+    <string name="wait_easy_guide_no_limit">줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 가게로 와 주세요.</string>
 
     <!-- 순서 도달 -->
     <string name="turn_badge">내 순서예요!</string>
@@ -115,4 +118,27 @@
     <string name="turn_voice_no_limit">%1$d번 손님, 순서가 되었어요. 매장으로 와 주세요.</string>
     <string name="turn_stop_alerts">알림 끄기</string>
     <string name="turn_cancel">대기 취소</string>
+    <string name="turn_volume_hint">음량 버튼을 눌러도 알림이 꺼져요.</string>
+    <string name="turn_alerts_off">알림을 껐어요. 남은 시간은 계속 흘러요.</string>
+    <string name="turn_restart_alerts">알림 다시 켜기</string>
+    <string name="turn_easy_guide">지금 가게로 가면 돼요.\n잘 모르겠으면 이 화면을 직원에게 보여 주세요.</string>
+
+    <!-- 접근성 · 알림 설정 -->
+    <string name="a11y_title">접근성 · 알림 설정</string>
+    <string name="a11y_text_size_title">글자 크기</string>
+    <string name="a11y_text_size_description">앱 화면의 글자 크기를 바꿔요.</string>
+    <string name="a11y_text_normal">보통</string>
+    <string name="a11y_text_large">크게</string>
+    <string name="a11y_text_extra_large">아주 크게</string>
+    <string name="a11y_high_contrast">고대비 모드</string>
+    <string name="a11y_high_contrast_description">흐린 글자와 테두리를 더 진하게 보여 줘요.</string>
+    <string name="a11y_alert_title">순서 알림 방법</string>
+    <string name="a11y_alert_description">순서가 되면 켜 둔 방법으로 알려 드려요. 대기열에 참여할 때도 이 설정이 먼저 골라져 있어요.</string>
+    <string name="a11y_alert_vibrate_description">휴대폰이 짧게 반복해서 울려요.</string>
+    <string name="a11y_alert_light_description">화면 테두리가 밝게 깜빡여요.</string>
+    <string name="a11y_alert_voice_description">대기 번호와 와야 할 시간을 소리로 읽어 줘요.</string>
+    <string name="a11y_easy_guide">쉬운 말 안내</string>
+    <string name="a11y_easy_guide_description">기다리는 방법을 쉬운 말로 한 번 더 알려 줘요.</string>
+    <string name="a11y_alert_needed">진동, 화면 빛, 음성 안내 중 하나는 켜 두어야 해요.</string>
+    <string name="a11y_saved_on_device">설정은 이 휴대폰에만 저장돼요.</string>
 </resources>

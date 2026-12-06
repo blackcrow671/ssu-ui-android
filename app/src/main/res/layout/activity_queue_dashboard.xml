@@ -86,6 +86,33 @@
             android:textColor="@color/on_dark_variant"
             tools:text="예상 대기 약 20분 · 최대 30팀" />
 
+        <!-- 운영 설정 요약 + 연필 버튼 (운영 설정 수정) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/dash_settings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                android:textColor="@color/on_dark_variant"
+                tools:text="팀당 5분 · 입장 제한 3분" />
+
+            <Button
+                android:id="@+id/dash_settings_edit"
+                style="@style/Widget.Maeum.IconButton.OnDark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/dash_settings_edit"
+                android:enabled="false"
+                app:icon="@drawable/ic_edit" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/dash_call_next"
             style="@style/Widget.Maeum.Button.Alert"
@@ -95,13 +122,86 @@
             android:enabled="false"
             android:text="@string/dash_call_next"
             app:icon="@drawable/ic_call" />
+
+        <!-- 무료 매장만: 운영 통계는 Pro 에서 볼 수 있다는 잠긴 카드, 누르면 요금제 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/dash_stats_locked"
+            style="@style/Widget.Maeum.Card.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/dark_surface"
+            app:rippleColor="@color/ripple_on_dark"
+            app:strokeColor="@color/on_dark_pill_stroke"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/on_dark_variant" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dash_stats_title"
+                            android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                            android:textColor="@color/on_dark" />
+
+                        <TextView
+                            style="@style/Widget.Maeum.Badge"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dash_stats_badge" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/dash_stats_body"
+                        android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                        android:textColor="@color/on_dark_variant" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/on_dark_variant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/background">
+        android:background="?android:attr/colorBackground">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -156,7 +256,7 @@
                 android:layout_height="48dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_group"
-                app:tint="@color/outline" />
+                app:tint="?attr/colorOutline" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -174,8 +274,11 @@
                 android:gravity="center"
                 android:text="@string/dash_empty_body"
                 android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                android:textColor="@color/on_surface_variant" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- 무료 매장만: 목록 아래 고정 광고 띠 -->
+    <include layout="@layout/view_ad_strip" />
 
 </LinearLayout>

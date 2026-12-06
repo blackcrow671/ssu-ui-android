@@ -10,9 +10,9 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
@@ -26,7 +26,7 @@ import com.google.firebase.auth.FirebaseUser;
  * 로그인되면 내 매장이 있는지 보고, 없으면 대기열 만들기(1 / 3)로, 있으면 그 매장의 대기열 관리 화면으로 간다.
  * 이미 로그인한 상태로 들어오면 폼 없이 바로 넘어간다. 아이디 찾기 · 비밀번호 재설정도 여기서 연다.
  */
-public class OwnerLoginActivity extends AppCompatActivity {
+public class OwnerLoginActivity extends MaeumActivity {
 
     private View form;
     private View actions;

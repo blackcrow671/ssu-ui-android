@@ -42,10 +42,11 @@ final class StoreDetail {
     final long maxTeams;
     final long minutesPerTeam;
     final long entryLimitMinutes;
+    final boolean pro;                 // Pro 요금제면 광고 없음
 
     StoreDetail(String id, String name, @Nullable String intro, List<String> photoUrls, List<Menu> menus,
                 @Nullable String notice, @Nullable String status, @Nullable String pauseReason,
-                long waitingCount, long maxTeams, long minutesPerTeam, long entryLimitMinutes) {
+                long waitingCount, long maxTeams, long minutesPerTeam, long entryLimitMinutes, boolean pro) {
         this.id = id;
         this.name = name;
         this.intro = intro;
@@ -58,6 +59,7 @@ final class StoreDetail {
         this.maxTeams = maxTeams;
         this.minutesPerTeam = minutesPerTeam;
         this.entryLimitMinutes = entryLimitMinutes;
+        this.pro = pro;
     }
 
     @NonNull
@@ -93,7 +95,8 @@ final class StoreDetail {
         return new StoreDetail(snap.getId(), name != null ? name : "", snap.getString("intro"), photos, menus,
                 snap.getString("notice"), snap.getString("status"), snap.getString("pauseReason"),
                 longOf(snap, "waitingCount", 0), longOf(snap, "maxTeams", Long.MAX_VALUE),
-                longOf(snap, "minutesPerTeam", 0), longOf(snap, "entryLimitMinutes", 0));
+                longOf(snap, "minutesPerTeam", 0), longOf(snap, "entryLimitMinutes", 0),
+                "pro".equals(snap.getString("plan")));
     }
 
     /** 지금 대기 등록을 받지 않는 이유, 받으면 null (등록할 때 QueueManager.joinQueue 가 같은 기준으로 한 번 더 확인) */

@@ -2,5 +2,5 @@
 <!-- Chip · Filter 테두리 (선택되면 없음) -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:color="@android:color/transparent" />
-    <item android:color="@color/outline" />
+    <item android:color="?attr/colorOutline" />
 </selector>

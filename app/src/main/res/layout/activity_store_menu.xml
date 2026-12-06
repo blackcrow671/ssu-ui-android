@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".owner.StoreMenuActivity">
 
@@ -51,8 +51,8 @@
                     android:paddingBottom="16dp"
                     android:text="@string/menu_empty"
                     android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                    android:textColor="@color/on_surface_variant"
-                    app:drawableTint="@color/outline"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    app:drawableTint="?attr/colorOutline"
                     app:drawableTopCompat="@drawable/ic_menu_book" />
             </com.google.android.material.card.MaterialCardView>
 

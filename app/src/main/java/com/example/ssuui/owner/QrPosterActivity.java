@@ -11,10 +11,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.print.PrintHelper;
 
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
@@ -26,7 +26,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
  * 매장 정보(상호명, 입장 제한시간)를 불러와 포스터를 그리고, 안드로이드 인쇄 화면으로 보낸다
  * (인쇄 화면에서 "PDF로 저장"도 고를 수 있음).
  */
-public class QrPosterActivity extends AppCompatActivity {
+public class QrPosterActivity extends MaeumActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.owner.extra.STORE_ID";
     private static final int DEFAULT_ENTRY_LIMIT_MINUTES = 3;

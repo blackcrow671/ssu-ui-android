@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     tools:context=".MainActivity">
 
     <ScrollView
@@ -27,11 +27,32 @@
             android:paddingEnd="@dimen/screen_padding_horizontal"
             android:paddingBottom="16dp">
 
-            <ImageView
-                android:layout_width="wrap_content"
+            <!-- 로고 · 접근성 · 알림 설정 -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/img_logo_small" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/img_logo_small" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/main_settings"
+                    style="@style/Widget.Maeum.IconButton.Standard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/a11y_title"
+                    app:icon="@drawable/ic_settings" />
+            </LinearLayout>
 
             <!-- 진행 중인 대기 (앱을 다시 켰을 때 대기 현황으로 돌아가기). 대기표가 있을 때만 보임 -->
             <com.google.android.material.card.MaterialCardView
@@ -106,7 +127,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/main_description"
-                android:textColor="@color/on_surface_variant" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <!-- 어떤 QR 을 찍는지: 사장님이 붙인 QR 포스터 -->
             <com.google.android.material.card.MaterialCardView
@@ -129,7 +150,7 @@
                         android:scaleType="fitCenter"
                         android:src="@drawable/img_poster_sample"
                         app:shapeAppearanceOverlay="@style/ShapeAppearance.Maeum.Photo"
-                        app:strokeColor="@color/outline_variant"
+                        app:strokeColor="?attr/colorOutlineVariant"
                         app:strokeWidth="1dp" />
 
                     <LinearLayout
@@ -151,7 +172,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/main_poster_body"
                             android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                            android:textColor="@color/on_surface_variant" />
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

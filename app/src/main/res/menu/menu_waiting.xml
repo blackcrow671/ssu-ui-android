@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대기 현황 상단 바: 다른 매장 줄서기(QR 스캔) · 접근성 · 알림 설정 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_wait_scan"
+        android:icon="@drawable/ic_qr_scan"
+        android:title="@string/wait_scan_more"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_wait_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/a11y_title"
+        app:showAsAction="always" />
+</menu>

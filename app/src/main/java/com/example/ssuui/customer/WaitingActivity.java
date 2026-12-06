@@ -9,6 +9,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -18,10 +19,11 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 
+import com.example.ssuui.AdStrip;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.MainActivity;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
@@ -43,7 +45,7 @@ import java.util.Set;
  * 사장님이 호출하면 순서 도달 화면(TurnActivity)으로 넘어가고, 대기가 끝나면(취소 · 불참 · 입장) 결과를 보여 준다.
  * 순서 알림은 이 화면이 보일 때 울리므로 기다리는 동안 화면을 켜 둔다.
  */
-public class WaitingActivity extends AppCompatActivity {
+public class WaitingActivity extends MaeumActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.customer.extra.STORE_ID";
     private static final String EXTRA_TICKET_ID = "com.example.ssuui.customer.extra.TICKET_ID";
@@ -75,6 +77,10 @@ public class WaitingActivity extends AppCompatActivity {
     private TextView endedBody;
     private Button cancelButton;
     private Button homeButton;
+    private TextView alertNotice;
+    private View easyCard;
+    private TextView easyText;
+    private ImageButton adStrip;
 
     /** 대기 등록 직후, 또는 메인의 「대기 중인 매장」에서 열 때 */
     @NonNull
@@ -98,6 +104,18 @@ public class WaitingActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.wait_toolbar);
         toolbar.setNavigationOnClickListener(v -> openMain(this));
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_wait_scan) {
+                // 다른 매장 줄서기. 이 대기는 그대로 두고, 메인의 「대기 중인 매장」에서 다시 열 수 있다
+                startActivity(new Intent(this, QrScanActivity.class));
+                return true;
+            }
+            if (item.getItemId() == R.id.action_wait_settings) {
+                startActivity(SettingsActivity.newIntent(this));
+                return true;
+            }
+            return false;
+        });
         // 뒤로 가기도 메인으로 (대기 등록 · QR 스캔 화면으로 돌아가지 않게)
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -127,8 +145,11 @@ public class WaitingActivity extends AppCompatActivity {
         endedBody = findViewById(R.id.wait_ended_body);
         cancelButton = findViewById(R.id.wait_cancel);
         homeButton = findViewById(R.id.wait_home);
+        alertNotice = findViewById(R.id.wait_alert_notice);
+        easyCard = findViewById(R.id.wait_easy_card);
+        easyText = findViewById(R.id.wait_easy_text);
+        adStrip = findViewById(R.id.ad_strip);
 
-        ((TextView) findViewById(R.id.wait_alert_notice)).setText(getString(R.string.wait_alert_notice, alertModeNames()));
         cancelButton.setOnClickListener(v -> {
             if (!cancelling) confirmCancel(this, this::cancel);
         });
@@ -141,6 +162,8 @@ public class WaitingActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        // 접근성 · 알림 설정에서 알림 방법을 바꾸고 돌아올 수 있으므로 보일 때마다 다시 읽는다
+        alertNotice.setText(getString(R.string.wait_alert_notice, alertModeNames()));
         if (ended.getVisibility() != View.VISIBLE) listen();
     }
 
@@ -219,8 +242,17 @@ public class WaitingActivity extends AppCompatActivity {
         } else {
             entryCard.setVisibility(View.GONE);
         }
+        if (AlertModes.easyGuide(this)) {
+            easyText.setText(store.entryLimitMinutes > 0
+                    ? getString(R.string.wait_easy_guide, store.entryLimitMinutes)
+                    : getString(R.string.wait_easy_guide_no_limit));
+            easyCard.setVisibility(View.VISIBLE);
+        } else {
+            easyCard.setVisibility(View.GONE);
+        }
         noticeText.setText(store.notice);
         noticeCard.setVisibility(store.notice == null ? View.GONE : View.VISIBLE);
+        AdStrip.show(adStrip, storeId, store.isPro());
         showState(content);
     }
 

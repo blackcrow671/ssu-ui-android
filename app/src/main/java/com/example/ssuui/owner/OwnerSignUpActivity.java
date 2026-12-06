@@ -5,9 +5,9 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -19,7 +19,7 @@ import com.google.firebase.auth.FirebaseUser;
  * (가입하면 그 계정으로 로그인된 상태라 로그인 화면이 바로 대기열 만들기로 이어 감).
  * 휴대전화 번호는 문자 인증번호로 확인한다. 입력 조건과 오류 문구는 AuthManager 가 정한 것을 그대로 보여 준다.
  */
-public class OwnerSignUpActivity extends AppCompatActivity {
+public class OwnerSignUpActivity extends MaeumActivity {
 
     private TextInputEditText idInput;
     private TextInputEditText passwordInput;

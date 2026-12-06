@@ -35,8 +35,8 @@
 
     <style name="Widget.Maeum.StatusTag.Neutral">
         <item name="android:backgroundTint">@color/surface_container</item>
-        <item name="android:drawableTint">@color/outline</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:drawableTint">?attr/colorOutline</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.Maeum.StatusTag.Info">
@@ -87,7 +87,7 @@
         <item name="android:paddingEnd">5dp</item>
         <item name="android:background">@drawable/bg_ad_label</item>
         <item name="android:textAppearance">@style/TextAppearance.Maeum.Caption</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!--
@@ -236,6 +236,33 @@
         <item name="thumbIconTint">@color/switch_thumb_icon</item>
     </style>
 
+    <!--
+        설정 행 스위치 (접근성 · 알림 설정) · 왼쪽 아이콘 + 제목, 오른쪽 스위치. 설명은 바로 아래 SettingsDescription 으로
+        <com.google.android.material.materialswitch.MaterialSwitch style="@style/Widget.Maeum.SettingsSwitch"
+            android:drawableStart="@drawable/ic_vibration" android:text="진동" />
+        <TextView style="@style/Widget.Maeum.SettingsDescription" android:text="..." />
+    -->
+    <style name="Widget.Maeum.SettingsSwitch" parent="Widget.Maeum.Switch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:drawableTint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textAppearance">@style/TextAppearance.Maeum.TitleSmall</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <!-- 설정 행 설명 · 스위치 제목 글자에 맞춰 들여 씀 (아이콘 24dp + 간격 12dp) -->
+    <style name="Widget.Maeum.SettingsDescription" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">36dp</item>
+        <item name="android:layout_marginEnd">64dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Maeum.BodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
     <!-- Checkbox (상자 20dp · 모서리 2dp · 터치 영역 48dp) · 테마 기본값 -->
     <style name="Widget.Maeum.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
         <item name="buttonTint">@color/checkbox_button</item>
@@ -272,11 +299,11 @@
         <item name="errorIconDrawable">@null</item>
         <item name="errorTextAppearance">@style/TextAppearance.Maeum.BodyMedium</item>
         <item name="helperTextTextAppearance">@style/TextAppearance.Maeum.BodyMedium</item>
-        <item name="helperTextTextColor">@color/on_surface_variant</item>
-        <item name="startIconTint">@color/on_surface_variant</item>
-        <item name="endIconTint">@color/on_surface_variant</item>
+        <item name="helperTextTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="startIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="endIconTint">?attr/colorOnSurfaceVariant</item>
         <item name="suffixTextAppearance">@style/TextAppearance.Maeum.BodyLarge</item>
-        <item name="suffixTextColor">@color/on_surface_variant</item>
+        <item name="suffixTextColor">?attr/colorOnSurfaceVariant</item>
         <item name="materialThemeOverlay">@style/ThemeOverlay.Maeum.TextField</item>
     </style>
 
@@ -333,7 +360,7 @@
     <style name="Widget.Maeum.Card.Outlined" parent="Widget.Material3.CardView.Outlined">
         <item name="cardCornerRadius">@dimen/radius_lg</item>
         <item name="cardBackgroundColor">@color/surface</item>
-        <item name="strokeColor">@color/outline_variant</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">1dp</item>
         <item name="contentPadding">16dp</item>
     </style>

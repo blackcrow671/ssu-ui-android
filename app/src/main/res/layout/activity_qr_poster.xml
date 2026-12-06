@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".owner.QrPosterActivity">
 
@@ -52,7 +52,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/poster_description"
                     android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                    android:textColor="@color/on_surface_variant" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.Maeum.Card.Elevated"
@@ -78,7 +78,7 @@
                     android:drawablePadding="8dp"
                     android:text="@string/poster_pdf_hint"
                     android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     app:drawableStartCompat="@drawable/ic_info"
                     app:drawableTint="@color/primary" />
             </LinearLayout>

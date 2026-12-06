@@ -19,7 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
@@ -34,6 +33,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.google.android.material.button.MaterialButton;
@@ -47,7 +47,7 @@ import java.util.concurrent.Executors;
  * 매장 QR 스캔 (Figma: C2). 뒤 카메라로 QR 을 찾다가 마음대기 매장 QR 이면 대기 등록 화면으로 넘어간다.
  * 카메라 권한이 없으면 창 안에서 권한을 요청하고, 다시 묻지 않음으로 거절했으면 설정 화면을 연다.
  */
-public class QrScanActivity extends AppCompatActivity implements StoreQrAnalyzer.Listener {
+public class QrScanActivity extends MaeumActivity implements StoreQrAnalyzer.Listener {
 
     private static final long MESSAGE_SHOW_MS = 2500;
     private static final long SCAN_LINE_MS = 1600;

@@ -11,14 +11,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.ssuui.AdStrip;
 import com.example.ssuui.AdminQueueManager;
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
@@ -34,10 +35,11 @@ import java.util.List;
 
 /**
  * 사장님 대기열 관리 대시보드 (O4).
- * 위쪽 어두운 영역에서 대기 진행/일시중단을 바꾸고 대기 요약을 보며 다음 손님을 호출하고,
+ * 위쪽 어두운 영역에서 대기 진행/일시중단을 바꾸고 대기 요약·운영 설정을 보며 다음 손님을 호출하고,
  * 아래 목록에서 손님마다 재호출·불참·입장 처리를 한다. 매장과 대기열은 화면이 보이는 동안 실시간으로 받는다.
+ * 무료 매장이면 잠긴 운영 통계 카드(누르면 요금제)와 맨 아래 광고 띠를 보인다.
  */
-public class QueueDashboardActivity extends AppCompatActivity {
+public class QueueDashboardActivity extends MaeumActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.owner.extra.STORE_ID";
     private static final long TICK_MILLIS = 1000;
@@ -50,6 +52,9 @@ public class QueueDashboardActivity extends AppCompatActivity {
     private TextView pauseReasonText;
     private TextView waitingCountText;
     private TextView summaryText;
+    private TextView settingsText;
+    private Button settingsEditButton;
+    private View statsLockedCard;
     private Button callButton;
     private TextView listTitle;
     private TextView errorText;
@@ -100,6 +105,14 @@ public class QueueDashboardActivity extends AppCompatActivity {
                 startActivity(QrPosterActivity.newIntent(this, storeId));
                 return true;
             }
+            if (item.getItemId() == R.id.action_queue_settings) {
+                openQueueSettings();
+                return true;
+            }
+            if (item.getItemId() == R.id.action_plan) {
+                startActivity(PlanActivity.newIntent(this, storeId));
+                return true;
+            }
             if (item.getItemId() == R.id.action_logout) {
                 AuthManager.getInstance().signOut();
                 finish();
@@ -113,6 +126,9 @@ public class QueueDashboardActivity extends AppCompatActivity {
         pauseReasonText = findViewById(R.id.dash_pause_reason);
         waitingCountText = findViewById(R.id.dash_waiting_count);
         summaryText = findViewById(R.id.dash_summary);
+        settingsText = findViewById(R.id.dash_settings);
+        settingsEditButton = findViewById(R.id.dash_settings_edit);
+        statsLockedCard = findViewById(R.id.dash_stats_locked);
         callButton = findViewById(R.id.dash_call_next);
         listTitle = findViewById(R.id.dash_list_title);
         errorText = findViewById(R.id.dash_error);
@@ -121,6 +137,8 @@ public class QueueDashboardActivity extends AppCompatActivity {
         runningButton.setOnClickListener(v -> resume());
         pausedButton.setOnClickListener(v -> askPause());
         callButton.setOnClickListener(v -> callNext());
+        settingsEditButton.setOnClickListener(v -> openQueueSettings());
+        statsLockedCard.setOnClickListener(v -> startActivity(PlanActivity.newIntent(this, storeId)));
 
         adapter = new QueueTicketAdapter(new QueueTicketAdapter.Actions() {
             @Override
@@ -159,6 +177,7 @@ public class QueueDashboardActivity extends AppCompatActivity {
                 Screens.showError(errorText, null);
                 adapter.setEntryLimitMinutes(info.entryLimitMinutes);
                 renderStore();
+                AdStrip.show(findViewById(R.id.ad_strip), storeId, info.isPro());
             }
 
             @Override
@@ -202,6 +221,9 @@ public class QueueDashboardActivity extends AppCompatActivity {
         StoreInfo info = store;
         boolean paused = info != null && "paused".equals(info.status);
         boolean running = info != null && "open".equals(info.status);
+        // MaterialButton 은 꺼져 있으면 setChecked 를 무시하므로, 켠 상태에서 선택을 맞춘 뒤 잠근다
+        runningButton.setEnabled(true);
+        pausedButton.setEnabled(true);
         runningButton.setChecked(running);
         pausedButton.setChecked(paused);
         runningButton.setEnabled(info != null && !statusBusy);
@@ -218,6 +240,17 @@ public class QueueDashboardActivity extends AppCompatActivity {
         if (info.name != null) toolbar.setTitle(info.name);
         waitingCountText.setText(getString(R.string.dash_waiting_count, info.waitingCount));
         summaryText.setText(getString(R.string.dash_summary, info.estimatedMinutes(), info.maxTeams));
+        settingsText.setText(getString(R.string.dash_settings, info.minutesPerTeam, info.entryLimitMinutes));
+        settingsEditButton.setEnabled(true);
+        // 운영 통계(O6)는 Pro 매장에만 있으므로 무료 매장에만 잠긴 카드를 보인다
+        statsLockedCard.setVisibility(info.isPro() ? View.GONE : View.VISIBLE);
+    }
+
+    /** 운영 설정 수정: 마지막으로 받은 매장 값으로 채워서 연다 (받기 전에는 열지 않음) */
+    private void openQueueSettings() {
+        StoreInfo info = store;
+        if (info == null) return;
+        startActivity(QueueSettingsActivity.newIntent(this, storeId, info));
     }
 
     /** 아래 목록 제목·빈 화면과 호출 버튼 상태 */

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 접근성 · 알림 설정 (C6) · 글자 크기 3단계 · 고대비 모드 · 순서 알림 방법(진동 · 화면 빛 · 음성 안내 · 쉬운 말 안내) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    tools:context=".customer.SettingsActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/a11y_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_app_bar_height"
+        app:navigationContentDescription="@string/join_back"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/a11y_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingTop="8dp"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="24dp">
+
+            <!-- 글자 크기 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
+                android:text="@string/a11y_text_size_title"
+                android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                app:drawableStartCompat="@drawable/ic_text_size"
+                app:drawableTint="@color/primary"
+                tools:ignore="UnusedAttribute" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/a11y_text_size_description"
+                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/a11y_text_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/a11y_text_normal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/a11y_text_normal" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/a11y_text_large"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/a11y_text_large" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/a11y_text_extra_large"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/a11y_text_extra_large" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="12dp"
+                android:background="?attr/colorOutlineVariant" />
+
+            <!-- 고대비 모드 -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/a11y_high_contrast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:drawableStart="@drawable/ic_contrast"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/primary"
+                android:text="@string/a11y_high_contrast"
+                android:textAppearance="@style/TextAppearance.Maeum.TitleMedium" />
+
+            <TextView
+                style="@style/Widget.Maeum.SettingsDescription"
+                android:text="@string/a11y_high_contrast_description" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="12dp"
+                android:background="?attr/colorOutlineVariant" />
+
+            <!-- 순서 알림 방법 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
+                android:text="@string/a11y_alert_title"
+                android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                app:drawableStartCompat="@drawable/ic_notify"
+                app:drawableTint="@color/primary"
+                tools:ignore="UnusedAttribute" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/a11y_alert_description"
+                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/a11y_alert_vibrate"
+                style="@style/Widget.Maeum.SettingsSwitch"
+                android:drawableStart="@drawable/ic_vibration"
+                android:text="@string/join_alert_vibrate" />
+
+            <TextView
+                style="@style/Widget.Maeum.SettingsDescription"
+                android:text="@string/a11y_alert_vibrate_description" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/a11y_alert_light"
+                style="@style/Widget.Maeum.SettingsSwitch"
+                android:drawableStart="@drawable/ic_glow"
+                android:text="@string/join_alert_light" />
+
+            <TextView
+                style="@style/Widget.Maeum.SettingsDescription"
+                android:text="@string/a11y_alert_light_description" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/a11y_alert_voice"
+                style="@style/Widget.Maeum.SettingsSwitch"
+                android:drawableStart="@drawable/ic_volume"
+                android:text="@string/join_alert_voice" />
+
+            <TextView
+                style="@style/Widget.Maeum.SettingsDescription"
+                android:text="@string/a11y_alert_voice_description" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/a11y_easy_guide"
+                style="@style/Widget.Maeum.SettingsSwitch"
+                android:drawableStart="@drawable/ic_info"
+                android:text="@string/a11y_easy_guide" />
+
+            <TextView
+                style="@style/Widget.Maeum.SettingsDescription"
+                android:text="@string/a11y_easy_guide_description" />
+
+            <!-- 진동 · 화면 빛 · 음성 안내를 모두 끄려고 할 때 -->
+            <TextView
+                android:id="@+id/a11y_alert_error"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/a11y_saved_on_device"
+                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

@@ -2,5 +2,5 @@
 <!-- Chip · Filter 글자·아이콘 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:color="@color/on_primary_container" />
-    <item android:color="@color/on_surface_variant" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
 </selector>

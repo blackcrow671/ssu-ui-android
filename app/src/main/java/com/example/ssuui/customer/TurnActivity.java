@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -19,7 +20,6 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,6 +27,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
@@ -44,7 +45,7 @@ import java.util.Set;
  * 대기 번호와 입장 제한시간 카운트다운 링을 크게 보여 주고, 대기 등록 때 고른 방법(진동 · 화면 빛 · 음성 안내)으로 알린다.
  * 사장님이 다시 호출하면(재호출) 다시 알리고, 입장 · 불참 · 취소로 대기가 끝나면 대기 현황 화면이 결과를 보여 준다.
  */
-public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
+public class TurnActivity extends MaeumActivity implements TextToSpeech.OnInitListener {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.customer.extra.STORE_ID";
     private static final String EXTRA_TICKET_ID = "com.example.ssuui.customer.extra.TICKET_ID";
@@ -97,6 +98,9 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private View alarmVoice;
     private Button stopButton;
     private Button cancelButton;
+    private View volumeHint;
+    private View alertsOff;
+    private Button restartButton;
 
     /** 대기 현황 화면에서 호출을 받았을 때, 또는 메인의 「대기 중인 매장」에서 열 때 */
     @NonNull
@@ -146,9 +150,13 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
         alarmLight = findViewById(R.id.turn_alarm_light);
         alarmVoice = findViewById(R.id.turn_alarm_voice);
         stopButton = findViewById(R.id.turn_stop_alerts);
+        restartButton = findViewById(R.id.turn_restart_alerts);
+        volumeHint = findViewById(R.id.turn_volume_hint);
+        alertsOff = findViewById(R.id.turn_alerts_off);
         cancelButton = findViewById(R.id.turn_cancel);
 
         stopButton.setOnClickListener(v -> stopAlerts());
+        restartButton.setOnClickListener(v -> startAlerts()); // 실수로 끈 알림을 바로 다시 켬
         cancelButton.setOnClickListener(v -> WaitingActivity.confirmCancel(this, this::cancel));
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -158,6 +166,7 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
         });
 
         modes = AlertModes.load(this);
+        findViewById(R.id.turn_easy).setVisibility(AlertModes.easyGuide(this) ? View.VISIBLE : View.GONE);
         vibrator = ContextCompat.getSystemService(this, Vibrator.class);
         if (modes.contains(AlertModes.VOICE)) tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) alertedAt = savedInstanceState.getLong(STATE_ALERTED_AT, -1);
@@ -190,6 +199,16 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
     protected void onDestroy() {
         super.onDestroy();
         if (tts != null) tts.shutdown();
+    }
+
+    /** 울리는 동안에는 음량 버튼으로도 알림을 끈다 (화면을 보지 않고도 끌 수 있게) */
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (alerting && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            stopAlerts();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     // ───────────────────────────── 실시간 대기 정보 ─────────────────────────────
@@ -242,6 +261,8 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
         if (calledAt != alertedAt) {
             alertedAt = calledAt;
             startAlerts();
+        } else {
+            renderAlarms(); // 화면을 다시 만든 뒤(회전 등)에도 알림 꺼짐 · 다시 켜기를 맞게 보여 줌
         }
     }
 
@@ -303,14 +324,18 @@ public class TurnActivity extends AppCompatActivity implements TextToSpeech.OnIn
         renderAlarms();
     }
 
-    /** 울리는 동안만 알림 상태 pill 과 「확인했어요」 버튼을 보여 준다 */
+    /** 울리는 동안: 알림 상태 pill · 음량 버튼 안내 · 「알림 끄기」. 호출된 뒤 알림이 멈췄으면: 알림 꺼짐 · 「알림 다시 켜기」 */
     private void renderAlarms() {
         boolean canVibrate = vibrator != null && vibrator.hasVibrator();
         alarmVibrate.setVisibility(alerting && canVibrate && modes.contains(AlertModes.VIBRATE) ? View.VISIBLE : View.GONE);
         alarmLight.setVisibility(alerting && modes.contains(AlertModes.LIGHT) ? View.VISIBLE : View.GONE);
         alarmVoice.setVisibility(alerting && modes.contains(AlertModes.VOICE) ? View.VISIBLE : View.GONE);
         alarms.setVisibility(alerting ? View.VISIBLE : View.GONE);
+        volumeHint.setVisibility(alerting ? View.VISIBLE : View.GONE);
         stopButton.setVisibility(alerting ? View.VISIBLE : View.GONE);
+        boolean stopped = !alerting && ticket != null;
+        alertsOff.setVisibility(stopped ? View.VISIBLE : View.GONE);
+        restartButton.setVisibility(stopped ? View.VISIBLE : View.GONE);
     }
 
     @SuppressWarnings("deprecation") // API 26 미만은 VibrationEffect 가 없어 예전 방식으로

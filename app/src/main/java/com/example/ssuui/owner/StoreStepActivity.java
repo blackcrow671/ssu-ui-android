@@ -12,10 +12,10 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.IntentCompat;
 import androidx.core.os.BundleCompat;
 
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreDraft;
@@ -29,7 +29,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
  * 뒤로 가면 지금까지 쓴 내용을 이전 단계에 돌려줘서 다시 앞으로 와도 입력이 남아 있고,
  * 마지막 단계에서 대기열이 만들어지면 storeId 가 첫 단계까지 돌아가 QR 포스터 화면이 열린다.
  */
-abstract class StoreStepActivity extends AppCompatActivity {
+abstract class StoreStepActivity extends MaeumActivity {
 
     private static final int STEP_COUNT = 3;
     private static final String EXTRA_DRAFT = "com.example.ssuui.owner.extra.DRAFT";

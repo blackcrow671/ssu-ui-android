@@ -13,10 +13,10 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.IntentCompat;
 
 import com.bumptech.glide.Glide;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.PhotoFiles;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
@@ -30,7 +30,7 @@ import com.google.android.material.textfield.TextInputLayout;
  * 메뉴 하나 추가·수정 (대기열 만들기 2 / 3 에서 연다).
  * 저장하면 RESULT_OK 와 함께 메뉴와 목록 위치(새 메뉴는 NEW_MENU)를 돌려준다.
  */
-public class MenuEditActivity extends AppCompatActivity {
+public class MenuEditActivity extends MaeumActivity {
 
     static final int NEW_MENU = -1;
 

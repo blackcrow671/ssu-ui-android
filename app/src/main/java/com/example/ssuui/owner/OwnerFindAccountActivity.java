@@ -10,9 +10,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ssuui.AuthManager;
+import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -25,7 +25,7 @@ import com.google.firebase.auth.FirebaseUser;
  * 비밀번호 재설정은 아이디가 그 번호의 계정과 맞으면 새 비밀번호로 바꾼다.
  * 끝나면 그 아이디를 결과로 돌려주고, 로그인 화면이 아이디 칸에 채운다. 판단과 오류 문구는 AuthManager 가 정한다.
  */
-public class OwnerFindAccountActivity extends AppCompatActivity {
+public class OwnerFindAccountActivity extends MaeumActivity {
 
     static final String EXTRA_LOGIN_ID = "com.example.ssuui.owner.extra.LOGIN_ID";
     static final String EXTRA_PASSWORD_RESET = "com.example.ssuui.owner.extra.PASSWORD_RESET";

@@ -6,13 +6,13 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.ssuui.customer.QrScanActivity;
+import com.example.ssuui.customer.SettingsActivity;
 import com.example.ssuui.customer.TurnActivity;
 import com.example.ssuui.customer.WaitingActivity;
 import com.example.ssuui.map.MapActivity;
@@ -20,7 +20,7 @@ import com.example.ssuui.owner.OwnerLoginActivity;
 
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends MaeumActivity {
 
     private View activeCard;
     private TextView activeTitle;
@@ -45,6 +45,9 @@ public class MainActivity extends AppCompatActivity {
         // 사장님 화면 시작: 로그인 (이미 로그인했으면 로그인 화면이 바로 내 매장으로 넘겨 줌)
         findViewById(R.id.main_owner_start).setOnClickListener(v ->
                 startActivity(new Intent(this, OwnerLoginActivity.class)));
+        // 접근성 · 알림 설정 (글자 크기 · 고대비 · 순서 알림 방법)
+        findViewById(R.id.main_settings).setOnClickListener(v ->
+                startActivity(SettingsActivity.newIntent(this)));
 
         activeCard = findViewById(R.id.main_active);
         activeTitle = findViewById(R.id.main_active_title);

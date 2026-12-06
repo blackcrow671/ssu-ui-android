@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical"
     tools:context=".owner.StoreInfoActivity">
 
@@ -142,7 +142,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Maeum.LabelSmall"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="0/3" />
             </LinearLayout>
 
@@ -171,7 +171,7 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/info_photos_helper"
                 android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-                android:textColor="@color/on_surface_variant" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </ScrollView>
 
