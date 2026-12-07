@@ -123,9 +123,9 @@
             android:text="@string/dash_call_next"
             app:icon="@drawable/ic_call" />
 
-        <!-- 무료 매장만: 운영 통계는 Pro 에서 볼 수 있다는 잠긴 카드, 누르면 요금제 -->
+        <!-- 운영 통계: Pro 매장은 오늘 입장 · 평균 대기 (누르면 운영 통계), 무료 매장은 잠긴 카드 (누르면 요금제) -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/dash_stats_locked"
+            android:id="@+id/dash_stats"
             style="@style/Widget.Maeum.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -145,6 +145,7 @@
                 android:orientation="horizontal">
 
                 <ImageView
+                    android:id="@+id/dash_stats_icon"
                     android:layout_width="@dimen/icon_size"
                     android:layout_height="@dimen/icon_size"
                     android:importantForAccessibility="no"
@@ -179,6 +180,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/dash_stats_body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

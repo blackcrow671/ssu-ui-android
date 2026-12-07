@@ -65,7 +65,7 @@
     <string name="join_alert_vibrate">진동</string>
     <string name="join_alert_light">화면 빛</string>
     <string name="join_alert_voice">음성 안내</string>
-    <string name="join_alert_helper">대기 현황 화면을 켜 두면 순서가 되었을 때 고른 방법으로 알려 드려요.</string>
+    <string name="join_alert_helper">앱을 닫아도 순서가 되면 알림으로 알려 드려요. 대기 현황 화면을 켜 두면 고른 방법으로도 알려요.</string>
     <string name="join_alert_needed">순서 알림 받을 방법을 하나 이상 골라 주세요.</string>
 
     <!-- 대기 현황 -->
@@ -81,7 +81,9 @@
     <string name="wait_time_now">곧 안내받아요</string>
     <string name="wait_party_label">인원</string>
     <string name="wait_entry_notice">번호를 부르면 %1$d분 안에\n매장으로 와 주세요.</string>
-    <string name="wait_alert_notice">이 화면을 켜 두면 순서가 되었을 때 알려 드려요.\n알림: %1$s</string>
+    <string name="wait_alert_notice">알림이 꺼져 있어서 이 화면을 켜 둬야 순서를 알려 드려요.\n알림: %1$s</string>
+    <string name="wait_alert_notice_background">앱을 닫아도 순서가 되면 알림으로 알려 드려요.\n화면을 켜 두면 함께 알려요: %1$s</string>
+    <string name="wait_alert_enable">알림 켜기</string>
     <string name="wait_alert_separator">" · "</string>
     <string name="wait_retry">다시 시도</string>
     <string name="wait_cancel">대기 취소하기</string>
@@ -100,6 +102,15 @@
     <string name="wait_scan_more">다른 매장 줄서기</string>
     <string name="wait_easy_guide">줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 %1$d분 안에 가게로 와 주세요.</string>
     <string name="wait_easy_guide_no_limit">줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 가게로 와 주세요.</string>
+    <string name="wait_recommend_title">지금 바로 갈 수 있는 근처 가게</string>
+    <string name="wait_recommend_description">대기가 짧은 Pro 매장을 추천해요</string>
+    <string name="wait_recommend_walk">도보 %1$d분 · %2$s</string>
+    <string name="wait_recommend_m">%1$dm</string>
+    <string name="wait_recommend_km">%1$.1fkm</string>
+    <string name="wait_recommend_booth">축제 부스</string>
+    <string name="wait_recommend_waiting">대기 %1$d팀</string>
+    <string name="wait_recommend_join">바로 줄서기</string>
+    <string name="wait_recommend_join_description">%1$s 바로 줄서기</string>
 
     <!-- 순서 도달 -->
     <string name="turn_badge">내 순서예요!</string>

@@ -4,13 +4,17 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -19,6 +23,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 
@@ -27,6 +32,7 @@ import com.example.ssuui.MaeumActivity;
 import com.example.ssuui.MainActivity;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
+import com.example.ssuui.RecommendManager;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreInfo;
 import com.example.ssuui.Ticket;
@@ -43,7 +49,8 @@ import java.util.Set;
  * 대기 현황 (손님). 대기 번호, 내 앞 대기 팀, 예상 대기 시간을 실시간으로 보여 주고 대기를 취소할 수 있다.
  * 대기 등록이 끝나면 열리고, 닫아도 메인의 「대기 중인 매장」에서 다시 열 수 있다.
  * 사장님이 호출하면 순서 도달 화면(TurnActivity)으로 넘어가고, 대기가 끝나면(취소 · 불참 · 입장) 결과를 보여 준다.
- * 순서 알림은 이 화면이 보일 때 울리므로 기다리는 동안 화면을 켜 둔다.
+ * 앱을 닫아도 WaitingNotifier 가 알림으로 순서를 알리고, 이 화면이 보이면 고른 방법(진동 · 화면 빛 · 음성)으로도 알린다.
+ * 대기를 취소하면 근처에서 지금 바로 갈 수 있는 Pro 매장을 추천한다 (C4-1).
  */
 public class WaitingActivity extends MaeumActivity {
 
@@ -81,6 +88,10 @@ public class WaitingActivity extends MaeumActivity {
     private View easyCard;
     private TextView easyText;
     private ImageButton adStrip;
+    private Button alertEnableButton;
+    private View recommendSection;
+    private LinearLayout recommendList;
+    private boolean recommendRequested;
 
     /** 대기 등록 직후, 또는 메인의 「대기 중인 매장」에서 열 때 */
     @NonNull
@@ -149,6 +160,10 @@ public class WaitingActivity extends MaeumActivity {
         easyCard = findViewById(R.id.wait_easy_card);
         easyText = findViewById(R.id.wait_easy_text);
         adStrip = findViewById(R.id.ad_strip);
+        alertEnableButton = findViewById(R.id.wait_alert_enable);
+        recommendSection = findViewById(R.id.wait_recommend);
+        recommendList = findViewById(R.id.wait_recommend_list);
+        alertEnableButton.setOnClickListener(v -> openNotificationSettings());
 
         cancelButton.setOnClickListener(v -> {
             if (!cancelling) confirmCancel(this, this::cancel);
@@ -162,8 +177,8 @@ public class WaitingActivity extends MaeumActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        // 접근성 · 알림 설정에서 알림 방법을 바꾸고 돌아올 수 있으므로 보일 때마다 다시 읽는다
-        alertNotice.setText(getString(R.string.wait_alert_notice, alertModeNames()));
+        // 접근성 · 알림 설정이나 휴대폰 알림 설정을 바꾸고 돌아올 수 있으므로 보일 때마다 다시 그린다
+        renderAlertNotice();
         if (ended.getVisibility() != View.VISIBLE) listen();
     }
 
@@ -259,9 +274,14 @@ public class WaitingActivity extends MaeumActivity {
     /** 상태 태그 (StatusTag.Info / Success 와 같은 색 짝) */
     private void paintStatus(@StringRes int text, @ColorRes int background, @ColorRes int dot, @ColorRes int textColor) {
         statusTag.setText(text);
-        statusTag.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, background)));
-        TextViewCompat.setCompoundDrawableTintList(statusTag, ColorStateList.valueOf(ContextCompat.getColor(this, dot)));
-        statusTag.setTextColor(ContextCompat.getColor(this, textColor));
+        paintTag(statusTag, background, dot, textColor);
+    }
+
+    /** 태그 색 짝 (배경 · 점 · 글자)을 코드에서 다시 칠함 */
+    private void paintTag(@NonNull TextView tag, @ColorRes int background, @ColorRes int dot, @ColorRes int textColor) {
+        tag.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, background)));
+        TextViewCompat.setCompoundDrawableTintList(tag, ColorStateList.valueOf(ContextCompat.getColor(this, dot)));
+        tag.setTextColor(ContextCompat.getColor(this, textColor));
     }
 
     /** 고른 알림 방법 이름 (예: "진동 · 화면 빛") */
@@ -273,6 +293,22 @@ public class WaitingActivity extends MaeumActivity {
         if (modes.contains(AlertModes.LIGHT)) names.add(getString(R.string.join_alert_light));
         if (modes.contains(AlertModes.VOICE)) names.add(getString(R.string.join_alert_voice));
         return TextUtils.join(getString(R.string.wait_alert_separator), names);
+    }
+
+    /** 알림이 켜져 있으면 앱을 닫아도 알림으로 알린다고, 꺼져 있으면 이 화면을 켜 둬야 한다고 안내하고 「알림 켜기」 */
+    private void renderAlertNotice() {
+        boolean notificationsOn = NotificationManagerCompat.from(this).areNotificationsEnabled();
+        alertNotice.setText(getString(notificationsOn ? R.string.wait_alert_notice_background : R.string.wait_alert_notice,
+                alertModeNames()));
+        alertEnableButton.setVisibility(notificationsOn ? View.GONE : View.VISIBLE);
+    }
+
+    /** 이 앱의 알림 설정 화면 (돌아오면 onStart 에서 안내를 다시 그림) */
+    private void openNotificationSettings() {
+        Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+        startActivity(intent);
     }
 
     // ───────────────────────────── 대기 끝 (취소 · 불참 · 입장) ─────────────────────────────
@@ -312,6 +348,7 @@ public class WaitingActivity extends MaeumActivity {
             setEnded(R.drawable.ic_event_busy, R.color.error, R.string.wait_noshow_title, R.string.wait_noshow_body);
         } else {
             setEnded(R.drawable.ic_close, R.color.on_surface_variant, R.string.wait_cancelled_title, R.string.wait_cancelled_body);
+            loadRecommendations();
         }
         showState(ended);
     }
@@ -321,6 +358,57 @@ public class WaitingActivity extends MaeumActivity {
         endedIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, tint)));
         endedTitle.setText(title);
         endedBody.setText(body);
+    }
+
+    // ───────────────────────────── 취소 후 근처 가게 추천 (C4-1) ─────────────────────────────
+
+    /** 근처에서 지금 바로 갈 수 있는 Pro 매장 (대기 적은 순, 최대 3곳). 없거나 불러오지 못하면 영역을 숨긴 채로 둔다 */
+    private void loadRecommendations() {
+        if (recommendRequested) return;
+        recommendRequested = true;
+        RecommendManager.getInstance().findNearby(storeId, new RecommendManager.NearbyCallback() {
+            @Override
+            public void onSuccess(List<RecommendManager.NearbyStore> stores) {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                recommendList.removeAllViews();
+                for (RecommendManager.NearbyStore nearby : stores) {
+                    recommendList.addView(createRecommendRow(nearby));
+                }
+                recommendSection.setVisibility(stores.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public void onFailure(String message) {
+                if (Screens.isGone(WaitingActivity.this)) return;
+                recommendSection.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    /** 추천 매장 한 곳: 이름 · 도보 거리 · 지금 대기 팀 · 「바로 줄서기」(그 매장 대기 등록 화면) */
+    @NonNull
+    private View createRecommendRow(@NonNull RecommendManager.NearbyStore nearby) {
+        StoreInfo store = nearby.store;
+        View row = getLayoutInflater().inflate(R.layout.item_recommend_store, recommendList, false);
+        ((TextView) row.findViewById(R.id.recommend_name)).setText(store.name);
+
+        String distance = nearby.distanceMeters >= 1000
+                ? getString(R.string.wait_recommend_km, nearby.distanceMeters / 1000f)
+                : getString(R.string.wait_recommend_m, nearby.distanceMeters);
+        String meta = getString(R.string.wait_recommend_walk, nearby.walkMinutes, distance);
+        if (store.booth) meta += getString(R.string.wait_alert_separator) + getString(R.string.wait_recommend_booth);
+        ((TextView) row.findViewById(R.id.recommend_meta)).setText(meta);
+
+        TextView waiting = row.findViewById(R.id.recommend_waiting);
+        waiting.setText(getString(R.string.wait_recommend_waiting, store.waitingCount));
+        if (store.waitingCount == 0) {
+            paintTag(waiting, R.color.success_container, R.color.success, R.color.on_success_container);
+        }
+
+        Button join = row.findViewById(R.id.recommend_join);
+        join.setContentDescription(getString(R.string.wait_recommend_join_description, store.name));
+        join.setOnClickListener(v -> startActivity(QueueJoinActivity.newIntent(this, store.storeId)));
+        return row;
     }
 
     /** 불러오는 중 / 대기표 / 대기 끝 / 오류 중 하나만. 대기 중에는 취소 버튼, 끝나면 메인으로 버튼 */

@@ -29,6 +29,8 @@ public class MainActivity extends MaeumActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 「로그인 상태 유지」를 끄고 로그인한 사장님 계정은 앱을 새로 켤 때 로그아웃
+        KeepLogin.applyOnAppStart(this);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -65,6 +67,8 @@ public class MainActivity extends MaeumActivity {
         QueueManager.getInstance().getMyActiveTickets(new QueueManager.TicketsCallback() {
             @Override
             public void onSuccess(List<Ticket> tickets) {
+                // 앱을 다시 켰을 때 진행 중인 대기를 다시 지켜봄 (앱을 닫아도 순서 알림)
+                for (Ticket t : tickets) WaitingNotifier.watch(getApplicationContext(), t.storeId, t.ticketId);
                 if (Screens.isGone(MainActivity.this)) return;
                 renderActiveTicket(tickets);
             }

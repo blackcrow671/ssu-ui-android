@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 관리자 관리 (O7): 안내 카드 + 관리자·대기 중인 초대 목록 + 아래 고정 '관리자 초대하기'(소유자만) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    tools:context=".owner.AdminsActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/admins_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_app_bar_height"
+        app:navigationContentDescription="@string/owner_back"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/admins_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/admins_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="invisible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding_horizontal"
+                android:paddingTop="8dp"
+                android:paddingEnd="@dimen/screen_padding_horizontal"
+                android:paddingBottom="24dp">
+
+                <!-- 안내 (일반 요금제면 본문이 바뀌고 '요금제 보기'가 보임) -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Maeum.Card.Notice.Info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_size"
+                            android:layout_height="@dimen/icon_size"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_group"
+                            app:tint="@color/primary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/admins_notice_title"
+                                android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                                android:textColor="@color/on_primary_container"
+                                tools:ignore="UnusedAttribute" />
+
+                            <TextView
+                                android:id="@+id/admins_notice_body"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admins_notice_pro"
+                                android:textAppearance="@style/TextAppearance.Maeum.BodyLarge"
+                                android:textColor="@color/on_primary_container" />
+
+                            <Button
+                                android:id="@+id/admins_plan"
+                                style="@style/Widget.Maeum.Button.Text.Medium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-20dp"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admins_plan"
+                                android:visibility="gone"
+                                tools:visibility="visible" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/admins_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                    android:textColor="@color/on_surface"
+                    tools:ignore="UnusedAttribute"
+                    tools:text="관리자 3명" />
+
+                <!-- 관리자 + 대기 중인 초대 (item_admin 을 코드에서 채움) -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Maeum.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:contentPadding="0dp">
+
+                    <LinearLayout
+                        android:id="@+id/admins_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/admins_footer"
+                    android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </ScrollView>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/admins_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="@color/primary" />
+
+        <!-- 처음 불러오기 실패 -->
+        <LinearLayout
+            android:id="@+id/admins_error_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/admins_error"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_width="wrap_content"
+                tools:text="관리자 목록을 불러오지 못했어요."
+                tools:visibility="visible" />
+
+            <Button
+                android:id="@+id/admins_retry"
+                style="@style/Widget.Maeum.Button.Outlined.Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/admins_retry" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 소유자만 보임 -->
+    <LinearLayout
+        android:id="@+id/admins_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding_horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/admins_limit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:drawablePadding="8dp"
+            android:text="@string/admins_limit"
+            android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/primary"
+            tools:visibility="visible" />
+
+        <Button
+            android:id="@+id/admins_invite"
+            style="@style/Widget.Maeum.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admins_invite"
+            app:icon="@drawable/ic_person_add" />
+    </LinearLayout>
+
+</LinearLayout>

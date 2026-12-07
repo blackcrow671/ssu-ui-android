@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 운영 통계 (O6): 기간 선택 + 2×2 지표 카드 + 시간대별 그래프 + 아래 고정 Excel 다운로드 버튼 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    tools:context=".owner.StatsActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/stats_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_app_bar_height"
+        app:navigationContentDescription="@string/owner_back"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/stats_title" />
+
+    <!-- 기간 (하나만, 꼭 선택) -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/stats_period"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/screen_padding_horizontal"
+        android:paddingTop="4dp"
+        android:paddingEnd="@dimen/screen_padding_horizontal"
+        android:paddingBottom="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/stats_period_today"
+            style="@style/Widget.Maeum.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/stats_period_today" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/stats_period_week"
+            style="@style/Widget.Maeum.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/stats_period_week" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/stats_period_month"
+            style="@style/Widget.Maeum.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/stats_period_month" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/stats_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="invisible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding_horizontal"
+                android:paddingTop="8dp"
+                android:paddingEnd="@dimen/screen_padding_horizontal"
+                android:paddingBottom="24dp">
+
+                <!-- 총 대기 · 평균 대기시간 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Maeum.Card.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_total_label"
+                                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
+                                android:id="@+id/stats_total"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                                android:textColor="@color/on_surface"
+                                tools:text="312팀" />
+
+                            <TextView
+                                android:id="@+id/stats_total_caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="지금 대기 중 4팀" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Maeum.Card.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_avg_wait_label"
+                                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
+                                android:id="@+id/stats_avg_wait"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                                android:textColor="@color/on_surface"
+                                tools:text="18분" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/stats_avg_wait_caption"
+                                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- 입장률 · 취소 · 불참 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Maeum.Card.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_entry_rate_label"
+                                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
+                                android:id="@+id/stats_entry_rate"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                                android:textColor="@color/on_surface"
+                                tools:text="86%" />
+
+                            <TextView
+                                android:id="@+id/stats_entry_rate_caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="268팀 입장" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Maeum.Card.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_dropped_label"
+                                android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
+                                android:id="@+id/stats_dropped"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                                android:textColor="@color/on_surface"
+                                tools:text="44팀" />
+
+                            <TextView
+                                android:id="@+id/stats_dropped_caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="취소 31 · 불참 13" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- 시간대별 대기 팀 -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Maeum.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:accessibilityHeading="true"
+                                android:text="@string/stats_hourly_title"
+                                android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                                android:textColor="@color/on_surface"
+                                tools:ignore="UnusedAttribute" />
+
+                            <TextView
+                                android:id="@+id/stats_peak"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:textAppearance="@style/TextAppearance.Maeum.Caption"
+                                android:textColor="@color/primary"
+                                tools:text="가장 붐빔 18–19시" />
+                        </LinearLayout>
+
+                        <com.example.ssuui.owner.HourlyChartView
+                            android:id="@+id/stats_chart"
+                            android:layout_width="match_parent"
+                            android:layout_height="140dp"
+                            android:layout_marginTop="16dp" />
+
+                        <TextView
+                            android:id="@+id/stats_empty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/stats_empty"
+                            android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/stats_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="@color/primary" />
+
+        <LinearLayout
+            android:id="@+id/stats_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/stats_error_text"
+                style="@style/Widget.Maeum.ErrorText"
+                android:layout_width="wrap_content"
+                android:visibility="visible"
+                tools:text="통계를 불러오지 못했어요." />
+
+            <Button
+                android:id="@+id/stats_retry"
+                style="@style/Widget.Maeum.Button.Tonal.Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/stats_retry"
+                app:icon="@drawable/ic_replay" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 처음 통계를 받은 뒤에 보인다 -->
+    <FrameLayout
+        android:id="@+id/stats_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/screen_padding_horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <Button
+            android:id="@+id/stats_export"
+            style="@style/Widget.Maeum.Button.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/stats_export"
+            app:icon="@drawable/ic_download" />
+    </FrameLayout>
+
+</LinearLayout>

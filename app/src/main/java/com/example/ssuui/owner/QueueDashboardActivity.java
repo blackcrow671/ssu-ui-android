@@ -5,8 +5,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -20,10 +22,12 @@ import com.example.ssuui.AdStrip;
 import com.example.ssuui.AdminQueueManager;
 import com.example.ssuui.AuthManager;
 import com.example.ssuui.MaeumActivity;
+import com.example.ssuui.ProManager;
 import com.example.ssuui.QueueManager;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreInfo;
+import com.example.ssuui.StoreStats;
 import com.example.ssuui.Ticket;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -37,12 +41,14 @@ import java.util.List;
  * 사장님 대기열 관리 대시보드 (O4).
  * 위쪽 어두운 영역에서 대기 진행/일시중단을 바꾸고 대기 요약·운영 설정을 보며 다음 손님을 호출하고,
  * 아래 목록에서 손님마다 재호출·불참·입장 처리를 한다. 매장과 대기열은 화면이 보이는 동안 실시간으로 받는다.
- * 무료 매장이면 잠긴 운영 통계 카드(누르면 요금제)와 맨 아래 광고 띠를 보인다.
+ * 운영 통계 카드는 Pro 매장이면 오늘 입장 · 평균 대기를 보여 주고(누르면 운영 통계), 무료 매장이면 잠겨 있다(누르면 요금제).
+ * 무료 매장이면 맨 아래 광고 띠를 보인다. 메뉴에서 QR 포스터 · 운영 설정 · 요금제 · 관리자 관리를 연다.
  */
 public class QueueDashboardActivity extends MaeumActivity {
 
     private static final String EXTRA_STORE_ID = "com.example.ssuui.owner.extra.STORE_ID";
     private static final long TICK_MILLIS = 1000;
+    private static final long STATS_REFRESH_MILLIS = 30_000; // 대기열이 자주 바뀌어도 오늘 통계는 30초에 한 번까지만 다시 읽음
 
     private String storeId;
 
@@ -54,7 +60,9 @@ public class QueueDashboardActivity extends MaeumActivity {
     private TextView summaryText;
     private TextView settingsText;
     private Button settingsEditButton;
-    private View statsLockedCard;
+    private View statsCard;
+    private ImageView statsIcon;
+    private TextView statsBody;
     private Button callButton;
     private TextView listTitle;
     private TextView errorText;
@@ -69,6 +77,12 @@ public class QueueDashboardActivity extends MaeumActivity {
     private boolean callBusy;
     private boolean started;
 
+    // Pro 매장의 오늘 입장 · 평균 대기 (운영 통계 카드)
+    @Nullable private StoreStats todayStats;
+    private boolean todayStatsFailed;
+    private int statsRequest;         // 마지막으로 보낸 요청 번호 (늦게 온 이전 응답은 버림)
+    private long statsRequestedAt;    // 마지막 요청 시각 (SystemClock.elapsedRealtime), 0 이면 바로 읽음
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override
@@ -77,6 +91,7 @@ public class QueueDashboardActivity extends MaeumActivity {
             handler.postDelayed(this, TICK_MILLIS);
         }
     };
+    private final Runnable loadStatsLater = this::loadTodayStats;
 
     @NonNull
     static Intent newIntent(@NonNull Context context, @NonNull String storeId) {
@@ -113,6 +128,10 @@ public class QueueDashboardActivity extends MaeumActivity {
                 startActivity(PlanActivity.newIntent(this, storeId));
                 return true;
             }
+            if (item.getItemId() == R.id.action_admins) {
+                startActivity(AdminsActivity.newIntent(this, storeId));
+                return true;
+            }
             if (item.getItemId() == R.id.action_logout) {
                 AuthManager.getInstance().signOut();
                 finish();
@@ -128,7 +147,9 @@ public class QueueDashboardActivity extends MaeumActivity {
         summaryText = findViewById(R.id.dash_summary);
         settingsText = findViewById(R.id.dash_settings);
         settingsEditButton = findViewById(R.id.dash_settings_edit);
-        statsLockedCard = findViewById(R.id.dash_stats_locked);
+        statsCard = findViewById(R.id.dash_stats);
+        statsIcon = findViewById(R.id.dash_stats_icon);
+        statsBody = findViewById(R.id.dash_stats_body);
         callButton = findViewById(R.id.dash_call_next);
         listTitle = findViewById(R.id.dash_list_title);
         errorText = findViewById(R.id.dash_error);
@@ -138,7 +159,7 @@ public class QueueDashboardActivity extends MaeumActivity {
         pausedButton.setOnClickListener(v -> askPause());
         callButton.setOnClickListener(v -> callNext());
         settingsEditButton.setOnClickListener(v -> openQueueSettings());
-        statsLockedCard.setOnClickListener(v -> startActivity(PlanActivity.newIntent(this, storeId)));
+        statsCard.setOnClickListener(v -> openStats());
 
         adapter = new QueueTicketAdapter(new QueueTicketAdapter.Actions() {
             @Override
@@ -168,16 +189,22 @@ public class QueueDashboardActivity extends MaeumActivity {
     protected void onStart() {
         super.onStart();
         started = true;
+        statsRequestedAt = 0; // 화면에 돌아올 때마다 오늘 통계를 새로 읽음
         AdminQueueManager manager = AdminQueueManager.getInstance();
         storeReg = manager.listenStore(storeId, new AdminQueueManager.StoreListener() {
             @Override
             public void onUpdate(StoreInfo info) {
                 if (Screens.isGone(QueueDashboardActivity.this)) return;
                 store = info;
+                if (!info.isPro()) {
+                    todayStats = null; // 다시 Pro 가 되면 새로 읽음
+                    todayStatsFailed = false;
+                }
                 Screens.showError(errorText, null);
                 adapter.setEntryLimitMinutes(info.entryLimitMinutes);
                 renderStore();
                 AdStrip.show(findViewById(R.id.ad_strip), storeId, info.isPro());
+                refreshTodayStats();
             }
 
             @Override
@@ -194,6 +221,7 @@ public class QueueDashboardActivity extends MaeumActivity {
                 Screens.showError(errorText, null);
                 adapter.submitTickets(list, () -> updateTicking());
                 renderTickets();
+                refreshTodayStats(); // 입장 · 호출 · 새 대기로 오늘 기록이 바뀜
             }
 
             @Override
@@ -213,6 +241,7 @@ public class QueueDashboardActivity extends MaeumActivity {
         if (queueReg != null) queueReg.remove();
         storeReg = null;
         queueReg = null;
+        handler.removeCallbacks(loadStatsLater);
         updateTicking();
     }
 
@@ -242,8 +271,7 @@ public class QueueDashboardActivity extends MaeumActivity {
         summaryText.setText(getString(R.string.dash_summary, info.estimatedMinutes(), info.maxTeams));
         settingsText.setText(getString(R.string.dash_settings, info.minutesPerTeam, info.entryLimitMinutes));
         settingsEditButton.setEnabled(true);
-        // 운영 통계(O6)는 Pro 매장에만 있으므로 무료 매장에만 잠긴 카드를 보인다
-        statsLockedCard.setVisibility(info.isPro() ? View.GONE : View.VISIBLE);
+        renderStatsCard();
     }
 
     /** 운영 설정 수정: 마지막으로 받은 매장 값으로 채워서 연다 (받기 전에는 열지 않음) */
@@ -251,6 +279,66 @@ public class QueueDashboardActivity extends MaeumActivity {
         StoreInfo info = store;
         if (info == null) return;
         startActivity(QueueSettingsActivity.newIntent(this, storeId, info));
+    }
+
+    /** 운영 통계 카드: Pro 면 오늘 입장 · 평균 대기 (누르면 운영 통계), 무료면 잠김 (누르면 요금제) */
+    private void renderStatsCard() {
+        StoreInfo info = store;
+        if (info == null) return;
+        boolean pro = info.isPro();
+        statsCard.setVisibility(View.VISIBLE);
+        statsIcon.setImageResource(pro ? R.drawable.ic_bar_chart : R.drawable.ic_lock);
+        StoreStats today = todayStats;
+        if (!pro) {
+            statsBody.setText(R.string.dash_stats_body);
+        } else if (today != null) {
+            statsBody.setText(getString(R.string.dash_stats_today, today.entered, today.avgWaitMinutes));
+        } else {
+            statsBody.setText(todayStatsFailed ? R.string.dash_stats_open : R.string.dash_stats_loading);
+        }
+    }
+
+    private void openStats() {
+        StoreInfo info = store;
+        if (info == null) return;
+        startActivity(info.isPro()
+                ? StatsActivity.newIntent(this, storeId, info.name)
+                : PlanActivity.newIntent(this, storeId));
+    }
+
+    /** Pro 매장의 오늘 기록을 다시 읽는다. 바뀔 때마다 부르되 30초에 한 번까지만 (마지막 변화는 늦게라도 반영) */
+    private void refreshTodayStats() {
+        handler.removeCallbacks(loadStatsLater);
+        StoreInfo info = store;
+        if (!started || info == null || !info.isPro()) return;
+        long wait = statsRequestedAt == 0 ? 0
+                : statsRequestedAt + STATS_REFRESH_MILLIS - SystemClock.elapsedRealtime();
+        if (wait <= 0) {
+            loadTodayStats();
+        } else {
+            handler.postDelayed(loadStatsLater, wait);
+        }
+    }
+
+    private void loadTodayStats() {
+        statsRequestedAt = SystemClock.elapsedRealtime();
+        int sent = ++statsRequest;
+        ProManager.getInstance().loadStats(storeId, 1, new ProManager.StatsCallback() {
+            @Override
+            public void onSuccess(StoreStats stats) {
+                if (Screens.isGone(QueueDashboardActivity.this) || sent != statsRequest) return;
+                todayStats = stats;
+                todayStatsFailed = false;
+                renderStatsCard();
+            }
+
+            @Override
+            public void onFailure(String message) {
+                if (Screens.isGone(QueueDashboardActivity.this) || sent != statsRequest) return;
+                todayStatsFailed = true;
+                renderStatsCard();
+            }
+        });
     }
 
     /** 아래 목록 제목·빈 화면과 호출 버튼 상태 */

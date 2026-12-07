@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 요금제 (O5): 현재 요금제 + 마음대기 Pro 혜택 + 아래 고정 버튼(결제 준비 중이라 꺼 둠) -->
+<!-- 요금제 (O5): 현재 요금제(Pro 면 다음 결제일) + 마음대기 Pro 혜택 + 아래 고정 버튼(Pro 시작하기 / 구독 관리) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -74,6 +74,17 @@
                             android:text="@string/plan_free_features"
                             android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <!-- Pro: 다음 결제일 -->
+                        <TextView
+                            android:id="@+id/plan_renew"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone"
+                            tools:text="다음 결제일 2027년 1월 6일" />
 
                         <TextView
                             android:id="@+id/plan_ads"
@@ -216,7 +227,7 @@
             tools:visibility="visible" />
     </FrameLayout>
 
-    <!-- 결제 서버 기능이 아직 없어 두 버튼 모두 꺼 둔다 (코드에서도 켜지 않음) -->
+    <!-- 일반: Pro 시작하기 / Pro: 구독 관리(해지). 요금제는 매장 소유자만 바꿀 수 있음 -->
     <LinearLayout
         android:id="@+id/plan_actions"
         android:layout_width="match_parent"
@@ -226,23 +237,11 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:drawablePadding="8dp"
-            android:text="@string/plan_payment_pending"
-            android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:drawableStartCompat="@drawable/ic_info"
-            app:drawableTint="@color/primary" />
-
         <Button
             android:id="@+id/plan_start_pro"
             style="@style/Widget.Maeum.Button.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
             android:text="@string/plan_start_pro"
             app:icon="@drawable/ic_pro" />
 
@@ -251,7 +250,6 @@
             style="@style/Widget.Maeum.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
             android:text="@string/plan_manage"
             android:visibility="gone" />
     </LinearLayout>

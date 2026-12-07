@@ -213,23 +213,39 @@
                         tools:text="줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 3분 안에 가게로 와 주세요." />
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 순서 알림: 이 화면이 켜져 있을 때 고른 방법으로 알림 -->
+                <!-- 순서 알림: 앱을 닫아도 알림으로, 이 화면이 켜져 있으면 고른 방법으로도. 알림이 꺼져 있으면 「알림 켜기」 -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.Maeum.Card.Notice.Info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
 
-                    <TextView
-                        android:id="@+id/wait_alert_notice"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:drawablePadding="12dp"
-                        android:gravity="center_vertical"
-                        android:textColor="@color/on_primary_container"
-                        app:drawableStartCompat="@drawable/ic_notify"
-                        app:drawableTint="@color/primary"
-                        tools:text="이 화면을 켜 두면 순서가 되었을 때 알려 드려요.\n알림: 진동 · 화면 빛" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/wait_alert_notice"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:textColor="@color/on_primary_container"
+                            app:drawableStartCompat="@drawable/ic_notify"
+                            app:drawableTint="@color/primary"
+                            tools:text="앱을 닫아도 순서가 되면 알림으로 알려 드려요.\n화면을 켜 두면 함께 알려요: 진동 · 화면 빛" />
+
+                        <Button
+                            android:id="@+id/wait_alert_enable"
+                            style="@style/Widget.Maeum.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:text="@string/wait_alert_enable"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- 매장 공지 -->
@@ -276,44 +292,82 @@
             android:indeterminate="true"
             app:indicatorColor="@color/primary" />
 
-        <!-- 대기가 끝났을 때 (취소 · 불참 · 입장) -->
-        <LinearLayout
+        <!-- 대기가 끝났을 때 (취소 · 불참 · 입장). 취소했으면 근처 Pro 매장 추천 (C4-1) -->
+        <ScrollView
             android:id="@+id/wait_ended"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="24dp"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
             android:visibility="gone">
 
-            <ImageView
-                android:id="@+id/wait_ended_icon"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:importantForAccessibility="no"
-                tools:src="@drawable/ic_check_circle" />
-
-            <TextView
-                android:id="@+id/wait_ended_title"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:accessibilityHeading="true"
                 android:gravity="center"
-                android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
-                tools:ignore="UnusedAttribute"
-                tools:text="대기를 취소했어요" />
+                android:orientation="vertical"
+                android:padding="24dp">
 
-            <TextView
-                android:id="@+id/wait_ended_body"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="다음에 또 찾아 주세요." />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/wait_ended_icon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_check_circle" />
+
+                <TextView
+                    android:id="@+id/wait_ended_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:accessibilityHeading="true"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Maeum.HeadlineSmall"
+                    tools:ignore="UnusedAttribute"
+                    tools:text="대기를 취소했어요" />
+
+                <TextView
+                    android:id="@+id/wait_ended_body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="다음에 또 찾아 주세요." />
+
+                <!-- 근처 가게 추천: Pro 매장만, 대기 적은 순 최대 3곳 -->
+                <LinearLayout
+                    android:id="@+id/wait_recommend"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/wait_recommend_title"
+                        android:textAppearance="@style/TextAppearance.Maeum.TitleMedium"
+                        tools:ignore="UnusedAttribute" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/wait_recommend_description"
+                        android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:id="@+id/wait_recommend_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <LinearLayout
             android:id="@+id/wait_error"

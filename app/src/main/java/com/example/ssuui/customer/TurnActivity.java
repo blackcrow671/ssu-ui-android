@@ -33,6 +33,7 @@ import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreInfo;
 import com.example.ssuui.Ticket;
+import com.example.ssuui.WaitingNotifier;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -182,6 +183,8 @@ public class TurnActivity extends MaeumActivity implements TextToSpeech.OnInitLi
     @Override
     protected void onStart() {
         super.onStart();
+        // 이 화면이 직접 알리므로 알림창의 순서 도달 알림은 지움
+        WaitingNotifier.dismissTurnAlert(this, ticketId);
         listen();
         handler.post(tick);
     }

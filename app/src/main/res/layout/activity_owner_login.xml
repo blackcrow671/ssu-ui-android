@@ -122,6 +122,15 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- 끄면 다음에 앱을 새로 켤 때 로그아웃 -->
+            <CheckBox
+                android:id="@+id/login_keep"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:checked="true"
+                android:text="@string/login_keep" />
+
             <TextView
                 android:id="@+id/login_error"
                 style="@style/Widget.Maeum.ErrorText"

@@ -1,5 +1,6 @@
 package com.example.ssuui.customer;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -14,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +32,7 @@ import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
 import com.example.ssuui.StoreQr;
 import com.example.ssuui.Ticket;
+import com.example.ssuui.WaitingNotifier;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.textfield.TextInputEditText;
@@ -44,6 +48,7 @@ import java.util.Set;
  * 대기 등록 (손님). 매장 정보(사진·대기 현황·공지·메뉴)를 보여 주고 인원과 휴대전화 번호를 받아 대기열에 넣는다.
  * QR 스캔 화면에서 열거나, 기본 카메라 앱으로 매장 QR(maeumdaegi://store/{storeId})을 찍으면 바로 열린다.
  * 등록되면 대기 현황 화면(WaitingActivity)으로 넘어간다. 순서 알림 방법(진동·화면 빛·음성 안내)도 여기서 고른다.
+ * 등록할 때 알림 권한을 묻고, 등록되면 WaitingNotifier 가 앱을 닫아도 대기표를 지켜보며 순서가 되면 알린다.
  */
 public class QueueJoinActivity extends MaeumActivity {
 
@@ -93,6 +98,10 @@ public class QueueJoinActivity extends MaeumActivity {
         public void handleOnBackPressed() {
         }
     };
+
+    // 앱을 닫아도 순서 알림을 받으려면 알림 권한이 필요 (Android 13 이상). 허용하지 않아도 등록은 그대로 진행
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> join());
 
     /** 다른 화면(QR 스캔, 지도의 매장 선택 등)에서 이 매장의 대기 등록 화면을 열 때 */
     @NonNull
@@ -287,23 +296,38 @@ public class QueueJoinActivity extends MaeumActivity {
     }
 
     private void submit() {
-        String id = storeId;
-        if (joining || store == null || id == null || !submitButton.isEnabled()) return;
+        if (joining || store == null || storeId == null || !submitButton.isEnabled()) return;
         if (!consent.isChecked()) {
             Screens.showError(errorView, getString(R.string.join_consent_needed));
             return;
         }
-        List<String> alertModes = selectedAlertModes();
-        if (alertModes.isEmpty()) {
+        if (selectedAlertModes().isEmpty()) {
             Screens.showError(errorView, getString(R.string.join_alert_needed));
             return;
         }
         Screens.showError(errorView, null);
+        if (WaitingNotifier.needsPermission(this)) {
+            setJoining(true); // 권한 창이 떠 있는 동안 다시 누르지 않게
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            join();
+        }
+    }
+
+    private void join() {
+        String id = storeId;
+        if (id == null || store == null) { // 권한 창을 보는 사이 화면이 다시 만들어져 매장 정보를 아직 못 받음
+            setJoining(false);
+            return;
+        }
+        List<String> alertModes = selectedAlertModes();
         setJoining(true);
         QueueManager.getInstance().joinQueue(id, partySize, Screens.text(phoneInput), alertModes,
                 new QueueManager.JoinCallback() {
                     @Override
                     public void onSuccess(Ticket ticket, int teamsAhead, int estimatedMinutes) {
+                        // 앱을 닫아도 순서 알림 (알림창에 대기 현황, 호출되면 진동·소리)
+                        WaitingNotifier.watch(getApplicationContext(), id, ticket.ticketId);
                         if (Screens.isGone(QueueJoinActivity.this)) return;
                         AlertModes.save(QueueJoinActivity.this, alertModes);
                         startActivity(WaitingActivity.newIntent(QueueJoinActivity.this, id, ticket.ticketId));

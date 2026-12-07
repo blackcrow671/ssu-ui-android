@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대기 취소 후 추천 매장 한 곳 (C4-1): 매장 이름 · 도보 거리 · 지금 대기 팀 · 바로 줄서기 -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Maeum.Card.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile"
+                android:importantForAccessibility="no"
+                android:padding="10dp"
+                android:src="@drawable/ic_store"
+                app:tint="@color/on_primary_container" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/recommend_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                    tools:text="카페 온기" />
+
+                <TextView
+                    android:id="@+id/recommend_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.Maeum.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="도보 2분 · 160m" />
+            </LinearLayout>
+
+            <!-- 대기 0팀이면 코드에서 Success 색으로 -->
+            <TextView
+                android:id="@+id/recommend_waiting"
+                style="@style/Widget.Maeum.StatusTag.Info"
+                tools:text="대기 2팀" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/recommend_join"
+            style="@style/Widget.Maeum.Button.Tonal.Medium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/wait_recommend_join" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
