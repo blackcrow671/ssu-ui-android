@@ -61,9 +61,12 @@
         <activity
             android:name=".customer.QrScanActivity"
             android:exported="false" />
+        <!-- singleTask: 앱이 그 매장 QR 링크로 처음 열린 뒤에 같은 QR을 다시 찍어도 항상 대기 등록 화면이 열림
+             (기본 모드에서는 시스템이 기존 태스크만 앞으로 가져와 메인·대기 현황에 머묾) -->
         <activity
             android:name=".customer.QueueJoinActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <!-- 기본 카메라 앱으로 매장 QR(maeumdaegi://store/{storeId})을 찍으면 바로 열림 -->
             <intent-filter>

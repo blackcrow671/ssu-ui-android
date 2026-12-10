@@ -63,10 +63,12 @@
         <item name="android:textColor">@color/on_error_container</item>
     </style>
 
-    <!-- 「대표」 배지 (메뉴 카드) · <TextView style="@style/Widget.Maeum.Badge" android:text="대표" /> -->
+    <!-- 「대표」 · 「Pro」 배지 · <TextView style="@style/Widget.Maeum.Badge" android:text="대표" />
+         높이는 18dp 부터 시작해 글자 크기(접근성 설정)를 키우면 함께 늘어남 -->
     <style name="Widget.Maeum.Badge" parent="">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">18dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">18dp</item>
         <item name="android:gravity">center</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:paddingStart">6dp</item>

@@ -82,6 +82,7 @@ public class WaitingActivity extends MaeumActivity {
     private ImageView endedIcon;
     private TextView endedTitle;
     private TextView endedBody;
+    private TextView endedTicket;
     private Button cancelButton;
     private Button homeButton;
     private TextView alertNotice;
@@ -92,6 +93,9 @@ public class WaitingActivity extends MaeumActivity {
     private View recommendSection;
     private LinearLayout recommendList;
     private boolean recommendRequested;
+    // 마지막으로 받은 매장 이름 · 대기 번호 (대기가 끝난 화면에 보여 줌)
+    @Nullable private String lastStoreName;
+    private int lastNumber;
 
     /** 대기 등록 직후, 또는 메인의 「대기 중인 매장」에서 열 때 */
     @NonNull
@@ -154,6 +158,7 @@ public class WaitingActivity extends MaeumActivity {
         endedIcon = findViewById(R.id.wait_ended_icon);
         endedTitle = findViewById(R.id.wait_ended_title);
         endedBody = findViewById(R.id.wait_ended_body);
+        endedTicket = findViewById(R.id.wait_ended_ticket);
         cancelButton = findViewById(R.id.wait_cancel);
         homeButton = findViewById(R.id.wait_home);
         alertNotice = findViewById(R.id.wait_alert_notice);
@@ -226,6 +231,8 @@ public class WaitingActivity extends MaeumActivity {
 
     private void render(@NonNull Ticket ticket, @NonNull StoreInfo store, int teamsAhead, int estimatedMinutes) {
         if (leaving) return;
+        lastStoreName = store.name;
+        lastNumber = ticket.number;
         if (ticket.isCalled()) {
             // 사장님이 호출함 → 순서 도달 화면
             leaving = true;
@@ -349,6 +356,10 @@ public class WaitingActivity extends MaeumActivity {
         } else {
             setEnded(R.drawable.ic_close, R.color.on_surface_variant, R.string.wait_cancelled_title, R.string.wait_cancelled_body);
             loadRecommendations();
+        }
+        if (lastStoreName != null) {
+            endedTicket.setText(getString(R.string.wait_ended_ticket, lastStoreName, lastNumber));
+            endedTicket.setVisibility(View.VISIBLE);
         }
         showState(ended);
     }

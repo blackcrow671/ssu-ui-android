@@ -76,14 +76,20 @@
             android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
+            <!-- 호출된 손님: 재호출 · 불참 · 입장 처리. 아이콘 없이 줄을 나눠 써서 글자를 아주 크게 해도 한 줄로 -->
             <Button
                 android:id="@+id/dash_ticket_recall"
                 style="@style/Widget.Maeum.Button.Outlined.Medium"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/dash_recall"
-                app:icon="@drawable/ic_replay" />
+                android:paddingLeft="12dp"
+                android:paddingStart="12dp"
+                android:paddingRight="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/dash_recall" />
 
             <Button
                 android:id="@+id/dash_ticket_no_show"
@@ -91,18 +97,28 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:maxLines="1"
                 android:minHeight="@dimen/touch_target_min"
+                android:paddingLeft="12dp"
+                android:paddingStart="12dp"
+                android:paddingRight="12dp"
+                android:paddingEnd="12dp"
                 android:text="@string/dash_no_show" />
 
             <Button
                 android:id="@+id/dash_ticket_enter_called"
                 style="@style/Widget.Maeum.Button.Filled.Medium"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/dash_enter"
-                app:icon="@drawable/ic_check" />
+                android:paddingLeft="12dp"
+                android:paddingStart="12dp"
+                android:paddingRight="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/dash_enter" />
 
             <Button
                 android:id="@+id/dash_ticket_enter_waiting"

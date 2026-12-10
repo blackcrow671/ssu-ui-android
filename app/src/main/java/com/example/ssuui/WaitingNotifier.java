@@ -47,8 +47,8 @@ public final class WaitingNotifier {
     static final String CHANNEL_WAITING = "waiting";   // 고정 알림 (조용히)
     static final String CHANNEL_TURN = "turn";         // 순서 도달 (진동·소리)
 
-    // 알림 아이콘 (흰색 단색이어야 함). 앱 전용 아이콘이 있으면 R.drawable.xxx 로 바꾸기
-    static final int SMALL_ICON = android.R.drawable.ic_popup_reminder;
+    // 알림 아이콘: 마음대기 하트 (상태 표시줄용 흰색 단색)
+    static final int SMALL_ICON = R.drawable.ic_stat_maeum;
 
     private static final long[] TURN_VIBRATION = {0, 700, 500, 700, 500, 700};
 

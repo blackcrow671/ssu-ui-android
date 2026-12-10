@@ -325,6 +325,19 @@
                     tools:ignore="UnusedAttribute"
                     tools:text="대기를 취소했어요" />
 
+                <!-- 어느 매장의 몇 번 대기였는지 (C4-1: 취소한 매장과 대기 번호) -->
+                <TextView
+                    android:id="@+id/wait_ended_ticket"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Maeum.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="성수동 파스타 · 대기 번호 14번"
+                    tools:visibility="visible" />
+
                 <TextView
                     android:id="@+id/wait_ended_body"
                     android:layout_width="wrap_content"

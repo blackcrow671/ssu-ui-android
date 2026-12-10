@@ -98,6 +98,7 @@
     <string name="wait_noshow_body">입장 제한시간이 지나 사장님이 순서를 넘겼어요.\n다시 기다리려면 매장 QR을 다시 찍어 주세요.</string>
     <string name="wait_entered_title">입장 처리됐어요</string>
     <string name="wait_entered_body">기다려 주셔서 고마워요.\n즐거운 시간 보내세요!</string>
+    <string name="wait_ended_ticket">%1$s · 대기 번호 %2$d번</string>
     <string name="wait_home">메인으로</string>
     <string name="wait_scan_more">다른 매장 줄서기</string>
     <string name="wait_easy_guide">줄을 서 있지 않아도 돼요.\n가게 근처에서 기다려 주세요.\n휴대폰이 알려 주면 %1$d분 안에 가게로 와 주세요.</string>

@@ -166,14 +166,29 @@ public class QueueJoinActivity extends MaeumActivity {
         submitButton.setOnClickListener(v -> submit());
         retryButton.setOnClickListener(v -> load());
 
-        // QR 스캔 화면에서 오면 extra, 기본 카메라 앱의 링크로 오면 maeumdaegi://store/{storeId}
-        storeId = getIntent().getStringExtra(EXTRA_STORE_ID);
-        if (storeId == null) storeId = StoreQr.parse(getIntent().getDataString());
+        storeId = storeIdOf(getIntent());
         if (storeId == null) {
             showLoadError(getString(R.string.join_not_store_qr), false);
             return;
         }
         load();
+    }
+
+    /** 이 화면이 열려 있을 때 매장 QR 링크가 다시 들어오면(singleTask): 다른 매장이면 그 매장으로 새로 연다 */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        String next = storeIdOf(intent);
+        if (joining || next == null || next.equals(storeId)) return;
+        setIntent(intent);
+        recreate();
+    }
+
+    /** QR 스캔 화면 · 지도에서 오면 extra, 기본 카메라 앱의 링크로 오면 maeumdaegi://store/{storeId} */
+    @Nullable
+    private static String storeIdOf(@NonNull Intent intent) {
+        String id = intent.getStringExtra(EXTRA_STORE_ID);
+        return id != null ? id : StoreQr.parse(intent.getDataString());
     }
 
     @Override
