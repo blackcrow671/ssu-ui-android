@@ -6,7 +6,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// 네이버 지도 Client ID는 local.properties에서 읽는다
+// 네이버 지도 Client ID: local.properties 에 NAVER_MAP_CLIENT_ID 가 있으면 그 값, 없으면 defaultConfig 의 팀 공용 키
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -26,7 +26,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        manifestPlaceholders["NAVER_MAP_CLIENT_ID"] = localProps.getProperty("NAVER_MAP_CLIENT_ID", "")
+        manifestPlaceholders["NAVER_MAP_CLIENT_ID"] = localProps.getProperty("NAVER_MAP_CLIENT_ID", "4syixxi8f")
     }
 
     buildTypes {
