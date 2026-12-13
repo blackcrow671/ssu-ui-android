@@ -31,6 +31,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.CameraPosition;
 import com.naver.maps.map.LocationTrackingMode;
@@ -86,6 +87,7 @@ public class MapActivity extends MaeumActivity implements OnMapReadyCallback {
     private final List<MapStore> allStores = new ArrayList<>();
     private final List<StoreListAdapter.Row> visibleRows = new ArrayList<>();
     private final List<Marker> markers = new ArrayList<>();
+    @Nullable private ListenerRegistration storesListener;
     @Nullable private Marker adMarker;
     private final float[] distanceMeters = new float[1];
 
@@ -122,9 +124,23 @@ public class MapActivity extends MaeumActivity implements OnMapReadyCallback {
         if (!USE_DEMO_LOCATION) {
             fusedLocationSource = new FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE);
         }
-        listenStores();
-
         attachMap();
+    }
+
+    // 다른 화면에 갔다 와도 다시 실시간으로 받도록 화면이 보일 때마다 붙이고, 안 보이면 뗀다
+    @Override
+    protected void onStart() {
+        super.onStart();
+        listenStores();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (storesListener != null) {
+            storesListener.remove();
+            storesListener = null;
+        }
     }
 
     // ───────────────────────────── 화면 준비 ─────────────────────────────
@@ -334,9 +350,10 @@ public class MapActivity extends MaeumActivity implements OnMapReadyCallback {
             showStores(DummyStores.load(), R.string.map_empty);
             return;
         }
-        FirebaseFirestore.getInstance().collection("stores")
+        if (storesListener != null) return;
+        storesListener = FirebaseFirestore.getInstance().collection("stores")
                 .whereIn("status", Arrays.asList(MapStore.STATUS_OPEN, MapStore.STATUS_PAUSED))
-                .addSnapshotListener(this, (snapshot, error) -> {
+                .addSnapshotListener((snapshot, error) -> {
                     if (error != null || snapshot == null) {
                         Log.w(TAG, "매장 목록을 불러오지 못함", error);
                         showStores(Collections.emptyList(), R.string.map_load_error);
