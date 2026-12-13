@@ -10,6 +10,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.firebase.storage.FirebaseStorage;
@@ -126,9 +127,30 @@ public class StoreManager {
                     }
 
                     DocumentReference storeRef = db.collection("stores").document();
-                    uploadPhotosAndSave(uid, userRef, storeRef, draft, callback);
+                    if(snap.exists()){
+                        uploadPhotosAndSave(uid, userRef, storeRef, draft, callback);
+                        return;
+                    }
+                    // users 문서가 없으면(콘솔에서 데이터를 지운 계정 등) 마지막의 storeId update 가 실패하므로
+                    // 가입할 때와 같은 모양으로 먼저 다시 만든다
+                    userRef.set(userDoc(user))
+                            .addOnSuccessListener(unused -> uploadPhotosAndSave(uid, userRef, storeRef, draft, callback))
+                            .addOnFailureListener(e -> callback.onFailure("대기열을 만들지 못했어요. 다시 시도해 주세요."));
                 })
                 .addOnFailureListener(e -> callback.onFailure("인터넷 연결을 확인해 주세요."));
+    }
+
+    // 가입할 때 만드는 users 문서와 같은 모양 (AuthManager.saveUserDoc). 아이디 · 번호는 로그인한 계정에서 가져옴
+    private Map<String, Object> userDoc(FirebaseUser user){
+        String email = user.getEmail();          // {아이디}@maeumdaegi.app
+        String phone = user.getPhoneNumber();    // 가입할 때 문자 인증으로 연결한 번호 (+821012345678)
+        Map<String, Object> data = new HashMap<>();
+        data.put("loginId", email == null ? null : email.substring(0, email.indexOf('@')));
+        // 가입 때처럼 숫자만 (01012345678), 연결한 번호가 없으면 "" (AuthManager.digitsOnly 와 같음)
+        data.put("phone", phone == null ? "" : phone.replaceFirst("^\\+82", "0").replaceAll("[^0-9]", ""));
+        data.put("storeId", null);
+        data.put("createdAt", FieldValue.serverTimestamp());
+        return data;
     }
 
     // 매장 및 메뉴 사진 업로드

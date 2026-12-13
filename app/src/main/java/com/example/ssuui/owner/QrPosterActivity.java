@@ -15,6 +15,7 @@ import androidx.print.PrintHelper;
 
 import com.example.ssuui.AuthManager;
 import com.example.ssuui.MaeumActivity;
+import com.example.ssuui.MainActivity;
 import com.example.ssuui.R;
 import com.example.ssuui.Screens;
 import com.example.ssuui.StoreManager;
@@ -63,6 +64,9 @@ public class QrPosterActivity extends MaeumActivity {
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() != R.id.action_logout) return false;
             AuthManager.getInstance().signOut();
+            // 아래에 깔린 대기열 관리 화면까지 닫고 메인으로 (이 화면만 닫으면 로그아웃된 채로 대기열 관리 화면이 남음)
+            startActivity(new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
             return true;
         });
